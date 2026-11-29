@@ -1,3 +1,6 @@
+# 2.0.12
+- Fixed both elytra icons drawing with Crosshair Addons 2.2
+
 # 2.0.11
 - Fixed compatibility with Polydium crosshair deferral on legacy versions
 
