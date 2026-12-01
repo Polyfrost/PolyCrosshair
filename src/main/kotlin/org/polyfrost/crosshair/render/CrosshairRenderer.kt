@@ -303,9 +303,9 @@ object CrosshairRenderer {
 
     internal fun firstPerson(): Boolean =
         //? if >=1.21 {
-        mc.options.cameraType.isFirstPerson
+        mc.options?.cameraType?.isFirstPerson ?: true
         //?} else {
-        /*mc.options.perspective == 0
+        /*(mc.options?.perspective ?: 0) == 0
         *///?}
 
     private fun visible(showInThirdPerson: Property<Boolean>, visibleInSpectator: Property<Boolean>, vanillaVisible: Boolean): Boolean {
