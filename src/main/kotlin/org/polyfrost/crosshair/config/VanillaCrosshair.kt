@@ -29,7 +29,7 @@ class VanillaCrosshair(root: Tree) {
 
     private val blending = root.group(
         id = "vanilla_blending",
-        title = "Vanilla Blending",
+        title = "Invert Colors",
         description = "Inverts the colors behind the crosshair so it shows up on any background.",
         category = CATEGORY,
         enableToggle = true,
@@ -46,7 +46,7 @@ class VanillaCrosshair(root: Tree) {
     val color: Property<PolyColor> = root.color(
         id = "vanilla_color",
         title = "Color",
-        description = "The crosshair's color while Vanilla Blending is off.",
+        description = "The crosshair's color while Invert Colors is off.",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
