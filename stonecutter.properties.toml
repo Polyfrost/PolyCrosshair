@@ -5,7 +5,7 @@ mod.version = "2.0.12"
 mod.description = "Draw and use your own custom crosshair."
 
 deps.fabric_loader = "0.19.3"
-deps.oneconfig = "1.8.0"
+deps.oneconfig = "1.11.0"
 deps.errorprone = "2.51.0"
 
 loomx.loom_version = "1.19-SNAPSHOT"

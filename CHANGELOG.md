@@ -1,3 +1,6 @@
+# Unreleased changes
+- Updated to OneConfig 1.11.0
+
 # 2.0.12
 - Fixed both elytra icons drawing with Crosshair Addons 2.2
 
