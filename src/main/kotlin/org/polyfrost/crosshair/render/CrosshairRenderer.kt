@@ -30,9 +30,7 @@ import net.minecraft.client.renderer.RenderPipelines
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
-//?} else if >=1.21.4 {
-/*import net.minecraft.client.renderer.RenderType
-*///?}
+//?}
 import org.polyfrost.crosshair.Compat
 import org.polyfrost.crosshair.config.CrosshairProfile
 import org.polyfrost.crosshair.config.ModConfig
@@ -255,10 +253,7 @@ object CrosshairRenderer {
         //? if >=1.21.6 {
         val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
         graphics.blitSprite(pipeline, VANILLA_SPRITE, 0, 0, VANILLA_ART, VANILLA_ART, argb)
-        //?} else if >=1.21.4 {
-        /*val type = if (blending) RenderType::crosshair else RenderType::guiTextured
-        graphics.blitSprite(type, VANILLA_SPRITE, 0, 0, VANILLA_ART, VANILLA_ART, argb)
-        *///?} else {
+        //?} else {
         /*RenderSystem.enableBlend()
         if (blending) invertingBlend() else RenderSystem.defaultBlendFunc()
         RenderSystem.setShaderColor(
@@ -457,9 +452,6 @@ object CrosshairRenderer {
         )
         graphics.blit(location, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight)
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
-        *///?} else if <1.21.6 {
-        /*val type = if (inverted) RenderType::crosshair else RenderType::guiTextured
-        graphics.blit(type, location, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb)
         *///?} else {
         val pipeline = if (inverted) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
         graphics.blit(pipeline, location, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb)

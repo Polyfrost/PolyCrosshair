@@ -14,9 +14,7 @@ import net.minecraft.client.gui.Hud;
 *///?}
 //? if >=1.21.6 {
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-//?} else if >=1.21.4 {
-/*import java.util.function.Function;
-*///?}
+//?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
 //?} else {
@@ -52,11 +50,7 @@ public abstract class CrosshairMixin {
     private static final String BLIT_SPRITE =
         //? if >=1.21.11 {
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
-        //?} else if >=1.21.6 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIII)V";
-        *///?} else if >=1.21.4 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V";
-        *///?} else {
+        //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V";
         *///?}
 
@@ -64,11 +58,7 @@ public abstract class CrosshairMixin {
     private static final String BLIT_SPRITE_REGION =
         //? if >=1.21.11 {
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V";
-        //?} else if >=1.21.6 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
-        *///?} else if >=1.21.4 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
-        *///?} else {
+        //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
         *///?}
 
@@ -88,12 +78,7 @@ public abstract class CrosshairMixin {
     private boolean polycrosshair$keepSpriteBranch(boolean debug) {
         return debug && !DebugCrosshairRenderer.INSTANCE.customized();
     }
-    //?} else if >=1.21.10 {
-    /*@ModifyExpressionValue(method = CROSSHAIR_METHOD, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/ResourceLocation;)Z"))
-    private boolean polycrosshair$keepSpriteBranch(boolean debug) {
-        return debug && !DebugCrosshairRenderer.INSTANCE.customized();
-    }
-    *///?}
+    //?}
 
     @WrapWithCondition(
         method =
@@ -105,11 +90,7 @@ public abstract class CrosshairMixin {
         , at = @At(value = "INVOKE", ordinal = 0, target =
         //? if >=1.21.11 {
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
-        //?} else if >=1.21.6 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/ResourceLocation;IIII)V"
-        *///?} else if >=1.21.4 {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V"
-        *///?} else {
+        //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"
         *///?}
         ))
@@ -117,9 +98,7 @@ public abstract class CrosshairMixin {
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
         RenderPipeline pipeline,
-        //?} else if >=1.21.4 {
-        /*Function<?, ?> renderType,
-        *///?}
+        //?}
         //? if >=1.21.11 {
         Identifier sprite,
         //?} else {
@@ -138,9 +117,7 @@ public abstract class CrosshairMixin {
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
         RenderPipeline pipeline,
-        //?} else if >=1.21.4 {
-        /*Function<?, ?> renderType,
-        *///?}
+        //?}
         //? if >=1.21.11 {
         Identifier sprite,
         //?} else {
@@ -155,9 +132,7 @@ public abstract class CrosshairMixin {
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
         RenderPipeline pipeline,
-        //?} else if >=1.21.4 {
-        /*Function<?, ?> renderType,
-        *///?}
+        //?}
         //? if >=1.21.11 {
         Identifier sprite,
         //?} else {
