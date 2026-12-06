@@ -26,9 +26,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines
-//?} else if >=1.21.4 {
-/*import net.minecraft.client.renderer.RenderType
-*///?} else {
+//?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem
 *///?}
 import kotlin.math.roundToInt
@@ -199,9 +197,7 @@ object AttackIndicatorRenderer {
     private fun sprite(graphics: GuiGraphicsExtractor, id: ResourceLocation, x: Int, y: Int, width: Int, height: Int, blending: Boolean, argb: Int) {
         //? if >=1.21.6 {
         graphics.blitSprite(if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED, id, x, y, width, height, argb)
-        //?} else if >=1.21.4 {
-        /*graphics.blitSprite(if (blending) RenderType::crosshair else RenderType::guiTextured, id, x, y, width, height, argb)
-        *///?} else {
+        //?} else {
         /*graphics.blitSprite(id, x, y, width, height)
         *///?}
     }
@@ -224,12 +220,7 @@ object AttackIndicatorRenderer {
         //? if >=1.21.6 {
         val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
         graphics.blitSprite(pipeline, id, spriteWidth, spriteHeight, u, v, x, y, width, height, argb)
-        //?} else if >=1.21.4 {
-        /*val type = if (blending) RenderType::crosshair else RenderType::guiTextured
-        graphics.enableScissor(x, y, x + width, y + height)
-        graphics.blitSprite(type, id, x - u, y - v, spriteWidth, spriteHeight, argb)
-        graphics.disableScissor()
-        *///?} else {
+        //?} else {
         /*graphics.blitSprite(id, spriteWidth, spriteHeight, u, v, x, y, width, height)
         *///?}
     }

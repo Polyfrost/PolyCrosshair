@@ -1,9 +1,6 @@
 package org.polyfrost.crosshair.mixin;
 
-//? if >=1.21.8 && <1.21.10 {
-/*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.gui.Gui;
-*///?} else if >=1.21.10 {
+//? if >=1.21.10 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.renderer.GameRenderer;
 //?} else if >=1.21 {
@@ -30,10 +27,6 @@ public abstract class DebugCrosshairMixin {
     /*@ModifyExpressionValue(method = "renderLevel", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/LevelRenderState;render3dCrosshair:Z"))
     *///?} else if >=1.21.11 {
     /*@ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z"))
-    *///?} else if >=1.21.10 {
-    /*@ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/ResourceLocation;)Z"))
-    *///?} else if >=1.21.8 {
-    /*@ModifyReturnValue(method = "shouldRenderDebugCrosshair", at = @At("RETURN"))
     *///?} else if >=1.21 {
     /*@ModifyExpressionValue(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showDebugScreen()Z"))
     *///?} else {
