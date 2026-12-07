@@ -78,8 +78,13 @@ object ModConfig : KtConfig(
         //?} else {
         /*val profiles = listOf(normal, friendly, enemy)
         *///?}
+        @Suppress("UNCHECKED_CAST")
+        val master = root.getProp("enabled") as Property<Boolean>
         for (profile in profiles) {
-            options(profile.key).forEach { if (it !== profile.enabled) it.dependsOn(profile.enabled) }
+            options(profile.key).forEach {
+                it.dependsOn(master)
+                if (it !== profile.enabled) it.dependsOn(profile.enabled)
+            }
             profile.orbitEnabled?.let { orbit ->
                 profile.offsetX?.dependsOn(orbit, expected = false)
                 profile.offsetY?.dependsOn(orbit, expected = false)
