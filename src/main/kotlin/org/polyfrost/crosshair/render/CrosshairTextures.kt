@@ -1,7 +1,11 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
-//? if >=1.21 {
+//? if >=26.4-alpha {
+/*import com.mojang.blaze3d.platform.NativeImage
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+*///?} else if >=1.21 {
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.DynamicTexture
 //?} else {
@@ -26,6 +30,7 @@ class CrosshairTexture(
     val silhouette: Layer,
     val outline: Layer?,
 ) {
+    //~ if >=26.4-alpha 'DynamicTexture' -> 'TextureResources'
     class Layer(val location: ResourceLocation, val texture: DynamicTexture, val width: Int, val height: Int) {
         fun close() {
             //? if >=1.21 {
@@ -124,17 +129,22 @@ object CrosshairTextures {
     private fun upload(id: String, pixels: CrosshairPixels): CrosshairTexture.Layer {
         //? if >=1.21 {
         val native = NativeImage.read(ByteArrayInputStream(pixels.toPngBytes()))
-        val texture = DynamicTexture(
-            //? if >=1.21.5 {
-            { id },
-            //?}
-            native
-        )
+        //? if >=26.4-alpha {
+        /*val texture = native.use { TextureResources.from2dImage({ id }, it) }
+        *///?} else if >=1.21.5 {
+        val texture = DynamicTexture({ id }, native)
+        //?} else {
+        /*val texture = DynamicTexture(native)
+        *///?}
         val location = ResourceLocation.fromNamespaceAndPath("polycrosshair", id)
         //?} else {
         /*val texture = DynamicTexture(pixels.toImage())
         val location = ResourceLocation("polycrosshair", id)
         *///?}
+        //? if >=26.4-alpha {
+        /*// ExternalTextureProvider never closes the texture, so CrosshairTexture.close() does
+        Minecraft.getInstance().textureManager.registerProvider(location, ExternalTextureProvider(texture))
+        *///?} else
         Minecraft.getInstance().textureManager.register(location, texture)
         return CrosshairTexture.Layer(location, texture, pixels.size, pixels.size)
     }

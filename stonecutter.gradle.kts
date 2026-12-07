@@ -34,6 +34,12 @@ stonecutter parameters {
         replace("com.mojang.blaze3d.systems.GpuDevice", "com.mojang.renderpearl.api.device.GpuDevice")
         replace("com.mojang.blaze3d.systems.CommandEncoder", "com.mojang.renderpearl.api.commands.CommandEncoder")
     }
+
+    // imports are swapped locally, since the mixin's RenderPipeline also becomes GuiPipeline
+    replacements.string(eval(current.version, ">=26.4-alpha")) {
+        replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+        replace("RenderPipelines.CROSSHAIR", "GuiPipeline.CROSSHAIR")
+    }
 }
 
 stonecutter tasks {
