@@ -90,7 +90,11 @@ object CrosshairRenderer {
                 if (!drawVanilla(graphics, vanillaVisible) && indicator == null) return true
                 true
             }
+            //? if >=1.21 {
             indicator == null -> return false
+            //?} else {
+            /*indicator == null -> return !firstPerson()
+            *///?}
             else -> false
         }
 

@@ -73,11 +73,7 @@ class VanillaCrosshair(root: Tree) {
         title = "Show in Third Person",
         description = "Shows the crosshair in third person too.",
         category = CATEGORY,
-        //? if >=1.21 {
         default = false,
-        //?} else {
-        /*default = true,
-        *///?}
     )
 
     val visibleInSpectator: Property<Boolean> = root.switch(
