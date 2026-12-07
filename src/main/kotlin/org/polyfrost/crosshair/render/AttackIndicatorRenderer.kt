@@ -113,7 +113,7 @@ object AttackIndicatorRenderer {
     private fun scaleFactor(): Float = with(ModConfig.attackIndicator) {
         if (customScaleEnabled.get() != true) return 1f
         val scale = customScale.get() ?: return 1f
-        val current = mc.window.guiScale.toDouble()
+        val current = CrosshairRenderer.guiScale()
         if (current <= 0.0) return 1f
         (scale / current).toFloat()
     }
