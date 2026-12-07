@@ -318,7 +318,8 @@ object CrosshairRenderer {
         return effectiveScale(window.guiScale.toDouble(), window.width, window.height, window.guiScaledWidth, window.guiScaledHeight)
         //?} else {
         /*val window = GuiGraphicsExtractor(mc)
-        return effectiveScale(window.scale.toDouble(), mc.width, mc.height, window.width, window.height)
+        if (window.scaledWidth <= 0.0) return window.scale.toDouble()
+        return mc.width / window.scaledWidth
         *///?}
     }
 
