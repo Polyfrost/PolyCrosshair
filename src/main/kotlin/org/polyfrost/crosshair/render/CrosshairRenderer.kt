@@ -305,6 +305,7 @@ object CrosshairRenderer {
 
     private fun visible(showInThirdPerson: Property<Boolean>, visibleInSpectator: Property<Boolean>, vanillaVisible: Boolean): Boolean {
         //? if >=1.21 {
+        // Vanilla only reaches the sprite in third person when another mod forces it (e.g. OverflowAnimations' third person crosshair).
         if (vanillaVisible) return true
         //?}
         val firstPerson = firstPerson()
