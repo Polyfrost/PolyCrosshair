@@ -24,9 +24,46 @@ object TargetClassifier {
         //?} else {
         /*val target = mc.crosshairTarget?.entity ?: return TargetKind.NORMAL
         *///?}
-        if (target === self || target.isInvisible) return TargetKind.NORMAL
+        if (target === self || target.isInvisibleTo(self)) return TargetKind.NORMAL
         return classify(self, target)
     }
+
+    private fun someoneOutside(self: Player, team: Any): Boolean {
+        val mc = Minecraft.getInstance()
+        //? if >=1.21 {
+        val level = mc.level ?: return true
+        for (player in level.players()) {
+            if (player === self || player.isSpectator) continue
+            val other = player.team
+            if (other != null && other !== team) return true
+        }
+        val scoreboard = level.scoreboard
+        for (info in mc.connection?.onlinePlayers ?: return true) {
+            val name = info.profile.name
+            if (!isUsername(name)) continue
+            val other = scoreboard.getPlayersTeam(name)
+            if (other != null && other !== team) return true
+        }
+        //?} else {
+        /*val world = mc.world ?: return true
+        for (player in world.players) {
+            if (player === self || player.isSpectator) continue
+            val other = player.scoreboardTeam
+            if (other != null && other !== team) return true
+        }
+        val scoreboard = world.scoreboard
+        for (info in mc.networkHandler?.onlinePlayers ?: return true) {
+            val name = info.profile.name
+            if (!isUsername(name)) continue
+            val other = scoreboard.getTeamOfMember(name)
+            if (other != null && other !== team) return true
+        }
+        *///?}
+        return false
+    }
+
+    private fun isUsername(name: String): Boolean =
+        name.length in 3..16 && name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' }
 
     private fun classify(self: Player, target: Entity): TargetKind {
         //? if >=1.21 {
@@ -39,7 +76,8 @@ object TargetClassifier {
         val category = MobCategory.values().firstOrNull { it.type.isInstance(target) }
         *///?}
         if (myTeam != null && theirTeam != null) {
-            return if (myTeam == theirTeam) TargetKind.FRIENDLY else TargetKind.ENEMY
+            if (myTeam != theirTeam) return TargetKind.ENEMY
+            if (someoneOutside(self, myTeam)) return TargetKind.FRIENDLY
         }
 
         return when (category) {
