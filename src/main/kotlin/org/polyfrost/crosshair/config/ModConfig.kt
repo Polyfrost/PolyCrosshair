@@ -33,7 +33,7 @@ object ModConfig : KtConfig(
 
     val normal = CrosshairProfile(
         root, "normal", "Normal",
-        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair, which follows Customize Vanilla Crosshair (including its Show in Third Person), not these settings.",
+        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair. Its look, including Show in Third Person, comes from Customize Vanilla Crosshair when that's on.",
         enabledDefault = true,
     )
 
