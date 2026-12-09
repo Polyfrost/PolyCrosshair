@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.6 {
 //~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 //?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem
 *///?}
@@ -197,7 +197,7 @@ object AttackIndicatorRenderer {
     @Suppress("LongParameterList")
     private fun sprite(graphics: GuiGraphicsExtractor, id: ResourceLocation, x: Int, y: Int, width: Int, height: Int, blending: Boolean, argb: Int) {
         //? if >=1.21.6 {
-        graphics.blitSprite(if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED, id, x, y, width, height, argb)
+        graphics.blitSprite(if (blending) GuiPipeline.CROSSHAIR else GuiPipeline.TEXTURED, id, x, y, width, height, argb)
         //?} else {
         /*graphics.blitSprite(id, x, y, width, height)
         *///?}
@@ -219,7 +219,7 @@ object AttackIndicatorRenderer {
         argb: Int,
     ) {
         //? if >=1.21.6 {
-        val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
+        val pipeline = if (blending) GuiPipeline.CROSSHAIR else GuiPipeline.TEXTURED
         graphics.blitSprite(pipeline, id, spriteWidth, spriteHeight, u, v, x, y, width, height, argb)
         //?} else {
         /*graphics.blitSprite(id, spriteWidth, spriteHeight, u, v, x, y, width, height)
