@@ -25,6 +25,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 /*import net.minecraft.resources.ResourceLocation
 *///?}
 //? if >=1.21.6 {
+//~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
 import net.minecraft.client.renderer.RenderPipelines
 //?} else {
 /*import com.mojang.blaze3d.systems.RenderSystem
