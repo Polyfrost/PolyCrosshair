@@ -2,13 +2,13 @@ package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
 //? if >=26.4 {
-import com.mojang.blaze3d.platform.NativeImage
+/*import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.ExternalTextureProvider
 import net.minecraft.client.renderer.texture.TextureResources
-//?} else if >=1.21 {
-/*import com.mojang.blaze3d.platform.NativeImage
+*///?} else if >=1.21 {
+import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.DynamicTexture
-*///?} else {
+//?} else {
 /*import net.minecraft.client.render.texture.DynamicTexture
 *///?}
 //? if >=1.21.11 {
@@ -31,7 +31,7 @@ class CrosshairTexture(
     val outline: Layer?,
 ) {
     //~ if >=26.4 'DynamicTexture' -> 'TextureResources'
-    class Layer(val location: ResourceLocation, val texture: TextureResources, val width: Int, val height: Int) {
+    class Layer(val location: ResourceLocation, val texture: DynamicTexture, val width: Int, val height: Int) {
         fun close() {
             //? if >=1.21 {
             texture.close()
@@ -130,10 +130,10 @@ object CrosshairTextures {
         //? if >=1.21 {
         val native = NativeImage.read(ByteArrayInputStream(pixels.toPngBytes()))
         //? if >=26.4 {
-        val texture = native.use { TextureResources.from2dImage({ id }, it) }
-        //?} else if >=1.21.5 {
-        /*val texture = DynamicTexture({ id }, native)
-        *///?} else {
+        /*val texture = native.use { TextureResources.from2dImage({ id }, it) }
+        *///?} else if >=1.21.5 {
+        val texture = DynamicTexture({ id }, native)
+        //?} else {
         /*val texture = DynamicTexture(native)
         *///?}
         val location = ResourceLocation.fromNamespaceAndPath("polycrosshair", id)
@@ -142,10 +142,10 @@ object CrosshairTextures {
         val location = ResourceLocation("polycrosshair", id)
         *///?}
         //? if >=26.4 {
-        // ExternalTextureProvider never closes the texture, so CrosshairTexture.close() does
+        /*// ExternalTextureProvider never closes the texture, so CrosshairTexture.close() does
         Minecraft.getInstance().textureManager.registerProvider(location, ExternalTextureProvider(texture))
-        //?} else
-        //Minecraft.getInstance().textureManager.register(location, texture)
+        *///?} else
+        Minecraft.getInstance().textureManager.register(location, texture)
         return CrosshairTexture.Layer(location, texture, pixels.size, pixels.size)
     }
 }

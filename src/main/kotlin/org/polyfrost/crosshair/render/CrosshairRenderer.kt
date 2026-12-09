@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.6 {
 //~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
-import net.minecraft.client.gui.GuiPipeline
+import net.minecraft.client.renderer.RenderPipelines
 //?}
 //? if >=1.21 && <1.21.4 {
 /*import com.mojang.blaze3d.platform.GlStateManager
@@ -252,7 +252,7 @@ object CrosshairRenderer {
         pose.scale(factor, factor, 1f)
         *///?}
         //? if >=1.21.6 {
-        val pipeline = if (blending) GuiPipeline.CROSSHAIR else GuiPipeline.TEXTURED
+        val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
         graphics.blitSprite(pipeline, VANILLA_SPRITE, 0, 0, VANILLA_ART, VANILLA_ART, argb)
         //?} else {
         /*RenderSystem.enableBlend()
@@ -454,7 +454,7 @@ object CrosshairRenderer {
         graphics.blit(location, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight)
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
         *///?} else {
-        val pipeline = if (inverted) GuiPipeline.CROSSHAIR else GuiPipeline.TEXTURED
+        val pipeline = if (inverted) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
         graphics.blit(pipeline, location, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb)
         //?}
     }
