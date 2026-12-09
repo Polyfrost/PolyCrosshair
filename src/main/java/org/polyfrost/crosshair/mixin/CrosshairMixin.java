@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-//? if <26.4-alpha
+//? if <26.4
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if >=26.2 {
@@ -14,7 +14,7 @@ import net.minecraft.client.gui.Hud;
 /*import net.minecraft.client.gui.Gui;
 *///?}
 //? if >=1.21.6 {
-//~ if >=26.4-alpha 'com.mojang.renderpearl.api.pipeline.RenderPipeline' -> 'net.minecraft.client.gui.GuiPipeline'
+//~ if >=26.4 'com.mojang.renderpearl.api.pipeline.RenderPipeline' -> 'net.minecraft.client.gui.GuiPipeline'
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //?}
 //? if >=1.21.11 {
@@ -51,7 +51,7 @@ public abstract class CrosshairMixin {
     @Unique
     private static final String BLIT_SPRITE =
         //? if >=1.21.11 {
-        //~ if >=26.4-alpha 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
+        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
         //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V";
@@ -60,7 +60,7 @@ public abstract class CrosshairMixin {
     @Unique
     private static final String BLIT_SPRITE_REGION =
         //? if >=1.21.11 {
-        //~ if >=26.4-alpha 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
+        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V";
         //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
@@ -78,7 +78,7 @@ public abstract class CrosshairMixin {
     private boolean polycrosshair$spriteReached;
 
     //? if >=1.21.11 {
-    //~ if >=26.4-alpha 'Identifier;)Z' -> 'ResourceKey;)Z'
+    //~ if >=26.4 'Identifier;)Z' -> 'ResourceKey;)Z'
     @ModifyExpressionValue(method = CROSSHAIR_METHOD, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled(Lnet/minecraft/resources/Identifier;)Z"))
     private boolean polycrosshair$keepSpriteBranch(boolean debug) {
         return debug && !DebugCrosshairRenderer.INSTANCE.customized();
@@ -94,7 +94,7 @@ public abstract class CrosshairMixin {
         *///?}
         , at = @At(value = "INVOKE", ordinal = 0, target =
         //? if >=1.21.11 {
-        //~ if >=26.4-alpha 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
+        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
         "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
         //?} else {
         /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"
@@ -103,7 +103,7 @@ public abstract class CrosshairMixin {
     private boolean polycrosshair$replaceSprite(
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
-        //~ if >=26.4-alpha 'RenderPipeline' -> 'GuiPipeline'
+        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
         RenderPipeline pipeline,
         //?}
         //? if >=1.21.11 {
@@ -123,7 +123,7 @@ public abstract class CrosshairMixin {
     private boolean polycrosshair$hideVanillaAttackIndicator(
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
-        //~ if >=26.4-alpha 'RenderPipeline' -> 'GuiPipeline'
+        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
         RenderPipeline pipeline,
         //?}
         //? if >=1.21.11 {
@@ -139,7 +139,7 @@ public abstract class CrosshairMixin {
     private boolean polycrosshair$hideVanillaAttackIndicatorProgress(
         GuiGraphicsExtractor graphics,
         //? if >=1.21.6 {
-        //~ if >=26.4-alpha 'RenderPipeline' -> 'GuiPipeline'
+        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
         RenderPipeline pipeline,
         //?}
         //? if >=1.21.11 {
@@ -167,14 +167,14 @@ public abstract class CrosshairMixin {
     }
 
     @WrapMethod(method = CROSSHAIR_METHOD)
-    //~ if >=26.4-alpha 'graphics, DeltaTracker deltaTracker,' -> 'graphics,'
+    //~ if >=26.4 'graphics, DeltaTracker deltaTracker,' -> 'graphics,'
     private void polycrosshair$drawWhenVanillaHides(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, Operation<Void> original) {
-        //~ if >=26.4-alpha 'graphics, deltaTracker' -> 'graphics'
+        //~ if >=26.4 'graphics, deltaTracker' -> 'graphics'
         original.call(graphics, deltaTracker);
         if (polycrosshair$spriteReached) AttackIndicatorRenderer.INSTANCE.render(graphics);
         else CrosshairRenderer.INSTANCE.render(graphics, false);
         polycrosshair$spriteReached = false;
-        //~ if >=26.4-alpha 'deltaTracker.' -> 'graphics.deltaTracker().'
+        //~ if >=26.4 'deltaTracker.' -> 'graphics.deltaTracker().'
         DebugCrosshairRenderer.INSTANCE.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(true));
     }
 }

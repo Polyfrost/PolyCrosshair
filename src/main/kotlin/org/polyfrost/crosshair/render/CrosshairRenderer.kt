@@ -23,7 +23,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 /*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.6 {
-//~ if >=26.4-alpha 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
+//~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
 import net.minecraft.client.renderer.RenderPipelines
 //?}
 //? if >=1.21 && <1.21.4 {
