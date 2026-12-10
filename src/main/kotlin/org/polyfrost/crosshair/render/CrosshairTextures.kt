@@ -50,7 +50,7 @@ class CrosshairTexture(
 
 object CrosshairTextures {
 
-    private class Entry(val key: Key, val texture: CrosshairTexture)
+    private class Entry(val key: Key, val texture: CrosshairTexture?)
 
     private data class Key(
         val image: String,
@@ -78,15 +78,14 @@ object CrosshairTextures {
 
         val pixels = profile.pixels()
         val circles = profile.circles()
-        if (pixels.isEmpty() && circles.isEmpty()) {
-            cache.remove(profile.key)?.texture?.close()
-            return null
-        }
-
-        val built = runCatching { build(profile.key, pixels, circles, key) }.getOrElse {
-            PolyCrosshair.LOGGER.error("failed to build crosshair textures for '{}'", profile.key, it)
+        val built = if (pixels.isEmpty() && circles.isEmpty()) {
             null
-        } ?: return null
+        } else {
+            runCatching { build(profile.key, pixels, circles, key) }.getOrElse {
+                PolyCrosshair.LOGGER.error("failed to build crosshair textures for '{}'", profile.key, it)
+                null
+            }
+        }
 
         cache.put(profile.key, Entry(key, built))?.texture?.close()
         return built

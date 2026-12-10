@@ -6,6 +6,8 @@ import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.zip.InflaterInputStream
 import javax.imageio.ImageIO
+import javax.imageio.stream.MemoryCacheImageInputStream
+import javax.imageio.stream.MemoryCacheImageOutputStream
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -68,15 +70,11 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
         return img
     }
 
-    fun toBase64(): String {
-        val out = ByteArrayOutputStream()
-        ImageIO.write(toImage(), "png", out)
-        return Base64.getEncoder().encodeToString(out.toByteArray())
-    }
+    fun toBase64(): String = Base64.getEncoder().encodeToString(toPngBytes())
 
     fun toPngBytes(): ByteArray {
         val out = ByteArrayOutputStream()
-        ImageIO.write(toImage(), "png", out)
+        MemoryCacheImageOutputStream(out).use { ImageIO.write(toImage(), "png", it) }
         return out.toByteArray()
     }
 
@@ -168,7 +166,7 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
     companion object {
         fun fromBase64(base64: String): CrosshairPixels? = try {
             val bytes = Base64.getDecoder().decode(base64)
-            ImageIO.read(ByteArrayInputStream(bytes))?.let(::fromImage)
+            ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(bytes)))?.let(::fromImage)
         } catch (_: Exception) {
             null
         }
