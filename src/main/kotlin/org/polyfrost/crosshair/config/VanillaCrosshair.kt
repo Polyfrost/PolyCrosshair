@@ -14,7 +14,7 @@ class VanillaCrosshair(root: Tree) {
     val enabled: Property<Boolean> = root.switch(
         id = "vanilla_enabled",
         title = "Customize Vanilla Crosshair",
-        description = "Applies these settings to the vanilla crosshair whenever it's showing instead of your custom one.",
+        description = "Applies these settings to the vanilla crosshair. Only used while Enabled or Use Normal Crosshair is off; otherwise your custom crosshair's settings apply.",
         category = CATEGORY,
         default = false,
     )
