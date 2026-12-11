@@ -24,8 +24,31 @@ object TargetClassifier {
         //?} else {
         /*val target = mc.crosshairTarget?.entity ?: return TargetKind.NORMAL
         *///?}
-        if (target === self || target.isInvisible) return TargetKind.NORMAL
+        if (target === self || target.isInvisibleTo(self)) return TargetKind.NORMAL
         return classify(self, target)
+    }
+
+    // Minemen puts every player, duel opponents included, on shared rank teams used for tab sorting,
+    // so a shared team there does not mean an ally.
+    private fun teamsAreRanks(): Boolean {
+        //? if >=1.21 {
+        val address = Minecraft.getInstance().currentServer?.ip ?: return false
+        //?} else {
+        /*val address = Minecraft.getInstance().currentServerEntry?.ip ?: return false
+        *///?}
+        var end = address.indexOf(':')
+        if (end < 0) end = address.length
+        if (end > 0 && address[end - 1] == '.') end--
+        return MINEMEN_DOMAINS.any { isDomain(address, end, it) }
+    }
+
+    // Official addresses listed on minemen.club/support; all resolve to Minemen's proxies.
+    private val MINEMEN_DOMAINS = arrayOf("minemen.club", "mineman.club", "minemenclub.com", "icantjoinlmfao.club")
+
+    private fun isDomain(address: String, end: Int, domain: String): Boolean {
+        val start = end - domain.length
+        return start >= 0 && address.regionMatches(start, domain, 0, domain.length, ignoreCase = true) &&
+            (start == 0 || address[start - 1] == '.')
     }
 
     private fun classify(self: Player, target: Entity): TargetKind {
@@ -39,7 +62,8 @@ object TargetClassifier {
         val category = MobCategory.values().firstOrNull { it.type.isInstance(target) }
         *///?}
         if (myTeam != null && theirTeam != null) {
-            return if (myTeam == theirTeam) TargetKind.FRIENDLY else TargetKind.ENEMY
+            if (myTeam != theirTeam) return TargetKind.ENEMY
+            if (!teamsAreRanks()) return TargetKind.FRIENDLY
         }
 
         return when (category) {
