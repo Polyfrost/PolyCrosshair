@@ -1,3 +1,10 @@
+# 2.0.14
+- Crosshair image is no longer decoded every frame
+- Fixed crosshair being hidden in third person when another mod shows it
+- Fixed crosshair being off center at fractional GUI scales
+- Fixed a crash when checking first person before the game has loaded
+- Clarified settings text
+
 # 2.0.13
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
