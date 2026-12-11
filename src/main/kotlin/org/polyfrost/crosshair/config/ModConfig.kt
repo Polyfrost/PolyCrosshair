@@ -33,7 +33,7 @@ object ModConfig : KtConfig(
 
     val normal = CrosshairProfile(
         root, "normal", "Normal",
-        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to use the vanilla crosshair instead.",
+        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair. Its look, including Show in Third Person, comes from Customize Vanilla Crosshair when that's on.",
         enabledDefault = true,
     )
 
@@ -78,8 +78,13 @@ object ModConfig : KtConfig(
         //?} else {
         /*val profiles = listOf(normal, friendly, enemy)
         *///?}
+        @Suppress("UNCHECKED_CAST")
+        val master = root.getProp("enabled") as Property<Boolean>
         for (profile in profiles) {
-            options(profile.key).forEach { if (it !== profile.enabled) it.dependsOn(profile.enabled) }
+            options(profile.key).forEach {
+                it.dependsOn(master)
+                if (it !== profile.enabled) it.dependsOn(profile.enabled)
+            }
             profile.orbitEnabled?.let { orbit ->
                 profile.offsetX?.dependsOn(orbit, expected = false)
                 profile.offsetY?.dependsOn(orbit, expected = false)
