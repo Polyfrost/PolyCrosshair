@@ -3,13 +3,17 @@ package org.polyfrost.crosshair.render
 import net.minecraft.client.Minecraft
 //? if >=1.21 {
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.MobCategory
+import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.EntityHitResult
 //?} else {
 /*import net.minecraft.entity.Entity
 import net.minecraft.entity.living.LivingEntity
 import net.minecraft.entity.living.mob.MobCategory
+import net.minecraft.entity.living.mob.MobEntity as Mob
+import net.minecraft.entity.living.mob.monster.Monster as Enemy
 import net.minecraft.entity.living.player.PlayerEntity as Player
 *///?}
 import org.polyfrost.crosshair.config.TargetKind
@@ -75,7 +79,11 @@ object TargetClassifier {
             MobCategory.AMBIENT,
             -> TargetKind.FRIENDLY
 
-            else -> if (target is Player) TargetKind.ENEMY else TargetKind.NORMAL
+            else -> when (target) {
+                is Player, is Enemy -> TargetKind.ENEMY
+                is Mob -> TargetKind.FRIENDLY
+                else -> TargetKind.NORMAL
+            }
         }
     }
 }
