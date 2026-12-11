@@ -317,12 +317,22 @@ object CrosshairRenderer {
         return !firstPerson
     }
 
-    internal fun guiScale(): Double =
+    internal fun guiScale(): Double {
         //? if >=1.21 {
-        mc.window.guiScale.toDouble()
+        val window = mc.window
+        return effectiveScale(window.guiScale.toDouble(), window.width, window.height, window.guiScaledWidth, window.guiScaledHeight)
         //?} else {
-        /*GuiGraphicsExtractor(mc).scale.toDouble()
+        /*val window = GuiGraphicsExtractor(mc)
+        if (window.scaledWidth <= 0.0) return window.scale.toDouble()
+        return mc.width / window.scaledWidth
         *///?}
+    }
+
+    private fun effectiveScale(scale: Double, screenWidth: Int, screenHeight: Int, guiWidth: Int, guiHeight: Int): Double {
+        if (scale <= 0.0 || guiWidth <= 0 || guiHeight <= 0) return scale
+        if (ceil(screenWidth / scale).toInt() == guiWidth && ceil(screenHeight / scale).toInt() == guiHeight) return scale
+        return max(screenWidth.toDouble() / guiWidth, screenHeight.toDouble() / guiHeight)
+    }
 
     private fun scaleFactor(profile: CrosshairProfile): Float {
         if (profile.customScaleEnabled.get() != true) return 1f
