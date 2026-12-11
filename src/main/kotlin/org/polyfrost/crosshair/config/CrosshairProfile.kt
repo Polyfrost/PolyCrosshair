@@ -93,8 +93,8 @@ class CrosshairProfile(
 
     private val orbit = if (indicator) root.group(
         id = "${key}_orbit",
-        title = "Follow Pitch",
-        description = "Swings this around the right side of the crosshair as you look up and down: level puts it to the right, 30° down puts it above, 30° up puts it below. Replaces Offset X and Offset Y while on.",
+        title = "Move With Camera Angle",
+        description = "Moves around the crosshair as you look up and down. Replaces Offset X and Offset Y while on.",
         category = category,
         enableToggle = true,
         enabledByDefault = true,
@@ -158,7 +158,7 @@ class CrosshairProfile(
 
     private val blending = root.group(
         id = "${key}_blending",
-        title = "Vanilla Blending",
+        title = "Invert Colors",
         description = "Inverts the colors behind the crosshair, like the vanilla one, so it shows up on any background.",
         category = category,
         enableToggle = true,

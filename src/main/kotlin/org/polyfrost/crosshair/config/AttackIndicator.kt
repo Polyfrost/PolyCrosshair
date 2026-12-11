@@ -22,7 +22,7 @@ class AttackIndicator(root: Tree) {
 
     private val blending = root.group(
         id = "attack_indicator_blending",
-        title = "Vanilla Blending",
+        title = "Invert Colors",
         description = "Inverts the colors behind the indicator so it shows up on any background.",
         category = CATEGORY,
         enableToggle = true,
@@ -39,7 +39,7 @@ class AttackIndicator(root: Tree) {
     val color: Property<PolyColor> = root.color(
         id = "attack_indicator_color",
         title = "Color",
-        description = "The indicator's color while Vanilla Blending and Charge Colors are off.",
+        description = "The indicator's color while Invert Colors and Charge Colors are off.",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
@@ -66,8 +66,8 @@ class AttackIndicator(root: Tree) {
         default = PolyColor.rgba(85, 255, 85, 255),
     )
     val chargeColorsWithBlending: Property<Boolean> = chargeColors.switch(
-        "blending", "Use With Vanilla Blending",
-        description = "Uses these colors instead of the Blending Color while Vanilla Blending is on.",
+        "blending", "Use With Invert Colors",
+        description = "Uses these colors instead of the Blending Color while Invert Colors is on.",
         category = CATEGORY,
         default = false,
     )
