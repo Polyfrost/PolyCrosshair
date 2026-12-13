@@ -67,7 +67,6 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
-import org.polyfrost.crosshair.config.GridSize
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
@@ -179,16 +178,6 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             state.circles.list.addAll(CrosshairCircles.load(circles, cells, stretch).list)
         }
         persist()
-    }
-
-    fun applyPreset(preset: CrosshairPreset) {
-        if (cells == GridSize.ONE.cells) {
-            replace(preset.pixels().toBase64())
-        } else {
-            profile.gridSize.set(GridSize.ONE.ordinal)
-            profile.write(preset.pixels(), CrosshairCircles(GridSize.ONE.cells))
-            ModConfig.save()
-        }
     }
 
     val focusManager = LocalFocusManager.current
@@ -440,7 +429,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
                     CrosshairPreset.entries.chunked(perRow).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
-                            row.forEach { preset -> Preset(preset) { applyPreset(preset) } }
+                            row.forEach { preset -> Preset(preset) { replace(preset.pixels().toBase64()) } }
                         }
                     }
                 }
