@@ -181,18 +181,13 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
         persist()
     }
 
-    var pendingPreset by remember(prop) { mutableStateOf<String?>(null) }
-    LaunchedEffect(state) {
-        pendingPreset?.let { pendingPreset = null; replace(it) }
-    }
-
     fun applyPreset(preset: CrosshairPreset) {
-        val entry = preset.pixels().toBase64()
         if (cells == GridSize.ONE.cells) {
-            replace(entry)
+            replace(preset.pixels().toBase64())
         } else {
-            pendingPreset = entry
             profile.gridSize.set(GridSize.ONE.ordinal)
+            profile.write(preset.pixels(), CrosshairCircles(GridSize.ONE.cells))
+            ModConfig.save()
         }
     }
 
