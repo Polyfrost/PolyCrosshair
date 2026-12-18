@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.sp
 import org.polyfrost.crosshair.config.Circle
 import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
+import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
@@ -111,6 +112,8 @@ import kotlin.math.sqrt
 private val CANVAS_SIZE = 304.dp
 private val FAVORITE_SIZE = 96.dp
 private val FAVORITE_GAP = 8.dp
+private val PRESET_SIZE = 48.dp
+private val PRESET_GAP = 6.dp
 
 @Composable
 fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
@@ -419,6 +422,20 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             }
         }
 
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Presets", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val perRow = ((maxWidth + PRESET_GAP) / (PRESET_SIZE + PRESET_GAP)).toInt().coerceAtLeast(1)
+                Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
+                    CrosshairPreset.entries.chunked(perRow).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
+                            row.forEach { preset -> Preset(preset) { replace(preset.pixels().toBase64()) } }
+                        }
+                    }
+                }
+            }
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Tool", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
             Tool.entries.forEach { entry ->
@@ -460,13 +477,7 @@ private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
             .oneConfigClickable("Load crosshair", onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
     ) {
         Canvas(Modifier.fillMaxSize().padding(14.dp)) {
-            val cell = size.width / pixels.size
-            for (y in 0 until pixels.size) {
-                for (x in 0 until pixels.size) {
-                    val argb = pixels[x, y]
-                    if (argb ushr 24 != 0) drawRect(Color(argb), Offset(x * cell, y * cell), Size(cell, cell))
-                }
-            }
+            drawPixels(pixels)
             circles?.let { drawShapes(it.list, size.width / it.size) }
         }
         IconButton(
@@ -477,6 +488,34 @@ private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
             size = ControlSize.Compact,
             danger = true,
         )
+    }
+}
+
+@Composable
+private fun Preset(preset: CrosshairPreset, onLoad: () -> Unit) {
+    val theme = OneConfigTheme.current
+    val pixels = remember(preset) { preset.pixels() }
+    val interaction = rememberInteractionSource()
+    val hovered by interaction.collectIsHoveredAsState()
+    Box(
+        Modifier
+            .size(PRESET_SIZE)
+            .clip(theme.backgroundShape)
+            .background(theme.componentBackground, theme.backgroundShape)
+            .border(1.dp, if (hovered) OneConfigTheme.accent else theme.borderColor, theme.backgroundShape)
+            .oneConfigClickable(preset.label, onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
+    ) {
+        Canvas(Modifier.fillMaxSize().padding(4.dp)) { drawPixels(pixels) }
+    }
+}
+
+private fun DrawScope.drawPixels(pixels: CrosshairPixels) {
+    val cell = size.width / pixels.size
+    for (y in 0 until pixels.size) {
+        for (x in 0 until pixels.size) {
+            val argb = pixels[x, y]
+            if (argb ushr 24 != 0) drawRect(Color(argb), Offset(x * cell, y * cell), Size(cell, cell))
+        }
     }
 }
 
