@@ -33,7 +33,7 @@ object ModConfig : KtConfig(
 
     val normal = CrosshairProfile(
         root, "normal", "Normal",
-        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair. Its look, including Show in Third Person, comes from Customize Vanilla Crosshair when that's on.",
+        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair, which Customize Vanilla Crosshair styles. While this is on, this tab's settings (such as Invert Colors) apply instead.",
         enabledDefault = true,
     )
 
@@ -91,7 +91,10 @@ object ModConfig : KtConfig(
             }
         }
 
-        options("vanilla").forEach { if (it !== vanilla.enabled) it.dependsOn(vanilla.enabled) }
+        options("vanilla").forEach {
+            if (it !== vanilla.enabled) it.dependsOn(vanilla.enabled)
+            it.disabledWhen(master, normal.enabled) { master.get() == true && normal.enabled.get() == true }
+        }
         vanilla.color.dependsOn(vanilla.blendingEnabled, expected = false)
 
         //? if >=1.21 {
