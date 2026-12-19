@@ -13,7 +13,6 @@
         "issues": "https://github.com/Polyfrost/PolyCrosshair/issues"
     },
     "license": "LGPL-3.0-or-later",
-    "icon": "assets/polycrosshair/default.png",
     "environment": "client",
     "entrypoints": {
         "client": [

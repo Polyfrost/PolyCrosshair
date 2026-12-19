@@ -1,14 +1,10 @@
 package org.polyfrost.crosshair.mixin;
 
-//? if >=1.21.10 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//? if >=1.21.10 || <1.21 {
 import net.minecraft.client.renderer.GameRenderer;
-//?} else if >=1.21 {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.gui.Gui;
-*///?} else {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.render.GameRenderer;
+//?} else {
+/*import net.minecraft.client.gui.Gui;
 *///?}
 import org.polyfrost.crosshair.render.DebugCrosshairRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +26,7 @@ public abstract class DebugCrosshairMixin {
     *///?} else if >=1.21 {
     /*@ModifyExpressionValue(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showDebugScreen()Z"))
     *///?} else {
-    /*@ModifyExpressionValue(method = "renderAxisIndicators", at = @At(value = "FIELD", target = "Lnet/minecraft/client/options/GameOptions;debugEnabled:Z"))
+    /*@ModifyExpressionValue(method = "renderAxisIndicators", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;debugEnabled:Z"))
     *///?}
     private boolean polycrosshair$hideVanillaDebugCrosshair(boolean shown) {
         return shown && !DebugCrosshairRenderer.INSTANCE.customized();

@@ -47,6 +47,7 @@ class CrosshairProfile(
         default = enabledDefault,
     )
 
+    // creating the property registers the button; nothing reads it afterwards
     @Suppress("unused")
     private val copyButton: Property<Void>? = copySource?.let { source ->
         root.button(
@@ -141,7 +142,7 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val outlineEnabled: Property<Boolean> = outline.enableToggle!!
+    val outlineEnabled: Property<Boolean> = checkNotNull(outline.enableToggle)
     val outlineThickness: Property<Float> = outline.slider(
         id = "thickness",
         title = "Outline Thickness",
@@ -164,7 +165,7 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendMode: Property<Int> = blending.dropdown(
         id = "mode",
         title = "Blend Mode",
@@ -189,7 +190,7 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val healthEnabled: Property<Boolean> = health.enableToggle!!
+    val healthEnabled: Property<Boolean> = checkNotNull(health.enableToggle)
     val healthThreshold: Property<Float> = health.slider(
         id = "threshold",
         title = "Health Threshold",
@@ -248,7 +249,7 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val customScaleEnabled: Property<Boolean> = scale.enableToggle!!
+    val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
         title = "Scale",
@@ -404,18 +405,21 @@ private const val SHARE_PREFIX = "PolyCrosshair2-"
 private const val LEGACY_SHARE_PREFIX = "PolyCrosshair-"
 private const val LUNAR_PREFIX = "LCCH-"
 
+// a star-projected Property cannot take a value, and callers pass one of its own type
 @Suppress("UNCHECKED_CAST")
 private fun Property<*>.setAny(value: Any?) {
     (this as Property<Any?>).set(value)
 }
 
 private fun <T> Property<T>.alias(name: String, accept: (T?) -> Boolean = { true }): Property<T> {
+    // the alias wraps this property, so its type and values are T
     @Suppress("UNCHECKED_CAST")
     val alias = Properties.functional({ get() as T }, { if (accept(it)) set(it) }, name, null, null, type as Class<T>)
     alias.addCallback(Predicate<T> { !accept(it) })
     return alias
 }
 
+// JsonParser.parseString needs Gson 2.8.6, newer than the Gson Minecraft 1.8.9 ships
 @Suppress("DEPRECATION")
 private fun decodeShare(code: String): JsonObject? = runCatching {
     val bytes = Base64.getDecoder().decode(code.trim().removePrefix(LEGACY_SHARE_PREFIX))

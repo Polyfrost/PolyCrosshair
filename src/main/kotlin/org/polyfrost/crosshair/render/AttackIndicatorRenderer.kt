@@ -205,7 +205,6 @@ object AttackIndicatorRenderer {
         if (width > 0) spriteRegion(graphics, PROGRESS, 16, 4, 0, 0, x, y, width, 4, blend, argb)
     }
 
-    @Suppress("LongParameterList")
     private fun sprite(graphics: GuiGraphicsExtractor, id: ResourceLocation, x: Int, y: Int, width: Int, height: Int, blend: BlendMode?, argb: Int) {
         //? if >=1.21.6 {
         graphics.blitSprite(Blending.pipeline(blend), id, x, y, width, height, argb)
@@ -214,6 +213,7 @@ object AttackIndicatorRenderer {
         *///?}
     }
 
+    // flat arguments mirror blitSprite and avoid allocating a holder every frame
     @Suppress("LongParameterList")
     private fun spriteRegion(
         graphics: GuiGraphicsExtractor,

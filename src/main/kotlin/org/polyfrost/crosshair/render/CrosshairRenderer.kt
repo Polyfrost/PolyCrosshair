@@ -9,18 +9,16 @@ import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.Items
 //?} else {
-/*import net.minecraft.client.gui.GuiElement
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.render.Window as GuiGraphicsExtractor
-import net.minecraft.client.render.platform.GlStateManager
 import net.minecraft.item.BowItem
 import org.lwjgl.opengl.GL11
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation
-*///?} else {
-/*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -306,6 +304,8 @@ object CrosshairRenderer {
         return (floor((screenPixels - size * guiScale) / 2) / guiScale).toFloat()
     }
 
+    // options is still null while the game starts, even though modern Minecraft marks it non-null
+    @Suppress("UNNECESSARY_SAFE_CALL")
     internal fun firstPerson(): Boolean =
         //? if >=1.21 {
         mc.options?.cameraType?.isFirstPerson ?: true
@@ -329,6 +329,7 @@ object CrosshairRenderer {
     internal fun guiScale(): Double {
         //? if >=1.21 {
         val window = mc.window
+        //~ if <1.21.11 '.guiScale.toDouble(),' -> '.guiScale,'
         return effectiveScale(window.guiScale.toDouble(), window.width, window.height, window.guiScaledWidth, window.guiScaledHeight)
         //?} else {
         /*val window = GuiGraphicsExtractor(mc)
@@ -423,6 +424,7 @@ object CrosshairRenderer {
         }
     }
 
+    // flat arguments mirror GuiGraphics.blit and avoid allocating a holder every frame
     @Suppress("LongParameterList")
     internal fun blit(
         graphics: GuiGraphicsExtractor,

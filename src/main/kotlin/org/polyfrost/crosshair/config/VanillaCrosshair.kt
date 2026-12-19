@@ -36,7 +36,7 @@ class VanillaCrosshair(root: Tree) {
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendMode: Property<Int> = blending.dropdown(
         id = "mode",
         title = "Blend Mode",
@@ -69,7 +69,7 @@ class VanillaCrosshair(root: Tree) {
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val customScaleEnabled: Property<Boolean> = scale.enableToggle!!
+    val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
         title = "Scale",

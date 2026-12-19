@@ -51,16 +51,7 @@ public class CompatPlugin implements IMixinConfigPlugin {
 
     @Override
     public List<String> getMixins() {
-        //? if >=26.4 {
-        /*return List.of("ShaderManagerMixin");
-        *///?} elif >=26.2 {
-        return List.of("RenderPipelinesAccessor", "ShaderManagerMixin");
-        //?} elif >=1.21.6 {
-        /*return List.of("RenderPipelinesAccessor", "ShaderManagerMixin", "GlCommandEncoderMixin");
-        *///?} elif >=1.21 {
-        /*return List.of("ProgramMixin");
-        *///?} else
-        //return null;
+        return null;
     }
 
     @Override

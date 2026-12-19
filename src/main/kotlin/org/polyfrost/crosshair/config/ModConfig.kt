@@ -80,6 +80,7 @@ object ModConfig : KtConfig(
         //?} else {
         /*val profiles = listOf(normal, friendly, enemy)
         *///?}
+        // getProp returns Property<*>, and "enabled" is declared as a Boolean switch
         @Suppress("UNCHECKED_CAST")
         val master = root.getProp("enabled") as Property<Boolean>
         for (profile in profiles) {

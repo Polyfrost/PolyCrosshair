@@ -86,7 +86,7 @@ class DebugAxis(root: Tree, key: String, name: String, defaultColor: PolyColor) 
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val enabled: Property<Boolean> = axis.enableToggle!!
+    val enabled: Property<Boolean> = checkNotNull(axis.enableToggle)
     val length: Property<Float> = axis.slider(
         id = "length",
         title = "Length",
