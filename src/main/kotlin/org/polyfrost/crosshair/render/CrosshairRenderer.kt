@@ -354,7 +354,7 @@ object CrosshairRenderer {
             val drawing = item is BowItem || item is CrossbowItem
             val ticks = player.ticksUsingItem
             //?} else {
-            /*val drawing = player.itemInUse?.item is BowItem
+            /*val drawing = player.useItem?.item is BowItem
             val ticks = player.remainingItemUseDuration
             *///?}
             if (drawing) {
