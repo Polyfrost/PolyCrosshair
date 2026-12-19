@@ -2,13 +2,12 @@ package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.player.Player
 //? if >=1.21 {
-import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.phys.EntityHitResult
 //?} else {
-/*import net.minecraft.entity.living.mob.MobCategory
-import net.minecraft.world.entity.LivingEntity
+/*import net.minecraft.world.entity.LivingEntity
 *///?}
 import org.polyfrost.crosshair.config.TargetKind
 
@@ -46,13 +45,12 @@ object TargetClassifier {
     }
 
     private fun classify(self: Player, target: Entity): TargetKind {
-        //? if >=1.21 {
         val myTeam = self.team
+        //? if >=1.21 {
         val theirTeam = target.team
         val category = target.type.category
         //?} else {
-        /*val myTeam = self.scoreboardTeam
-        val theirTeam = (target as? LivingEntity)?.scoreboardTeam
+        /*val theirTeam = (target as? LivingEntity)?.team
         val category = MobCategory.values().firstOrNull { it.type.isInstance(target) }
         *///?}
         if (myTeam != null && theirTeam != null) {

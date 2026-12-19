@@ -49,8 +49,8 @@ object DebugCrosshairRenderer {
         val windowWidth = mc.window.width
         val windowHeight = mc.window.height
         //?} else {
-        /*var yaw = Math.toRadians((camera.lastYaw + (camera.yRot - camera.lastYaw) * partialTick).toDouble())
-        var pitch = Math.toRadians((camera.lastPitch + (camera.xRot - camera.lastPitch) * partialTick).toDouble())
+        /*var yaw = Math.toRadians((camera.yRotO + (camera.yRot - camera.yRotO) * partialTick).toDouble())
+        var pitch = Math.toRadians((camera.xRotO + (camera.xRot - camera.xRotO) * partialTick).toDouble())
         val windowWidth = mc.width
         val windowHeight = mc.height
         *///?}
@@ -144,6 +144,6 @@ object DebugCrosshairRenderer {
         //?} else if >=1.21 {
         /*mc.debugOverlay.showDebugScreen() && mc.player?.isReducedDebugInfo == false && !mc.options.reducedDebugInfo().get()
         *///?} else {
-        /*mc.options.debugEnabled && mc.player?.hasReducedDebugInfo() == false && !mc.options.reducedDebugInfo
+        /*mc.options.debugEnabled && mc.player?.isReducedDebugInfo == false && !mc.options.reducedDebugInfo
         *///?}
 }
