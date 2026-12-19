@@ -1,3 +1,4 @@
+// ModToggles is part of OneConfig's experimental UI API
 @file:OptIn(ExperimentalOneConfigUiApi::class)
 
 package org.polyfrost.crosshair.config
