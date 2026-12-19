@@ -12,7 +12,6 @@
         "sources": "https://github.com/Polyfrost/PolyCrosshair"
     },
     "license": "LGPL-3.0-or-later",
-    "icon": "assets/polycrosshair/default.png",
     "environment": "client",
     "entrypoints": {
         "client": [

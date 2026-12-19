@@ -1,22 +1,18 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
-//? if >=26.4 {
-/*import com.mojang.blaze3d.platform.NativeImage
-import net.minecraft.client.renderer.texture.ExternalTextureProvider
-import net.minecraft.client.renderer.texture.TextureResources
-*///?} else if >=1.21 {
+//? if >=1.21
 import com.mojang.blaze3d.platform.NativeImage
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture
-//?} else {
-/*import net.minecraft.client.render.texture.DynamicTexture
-*///?}
+//?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation
-*///?} else {
-/*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 import org.polyfrost.crosshair.PolyCrosshair
 import org.polyfrost.crosshair.config.CrosshairCircles
@@ -42,9 +38,9 @@ class CrosshairTexture(
     }
 
     fun close() {
-        runCatching { art.close() }
-        runCatching { silhouette.close() }
-        outline?.let { runCatching { it.close() } }
+        val _ = runCatching { art.close() }
+        val _ = runCatching { silhouette.close() }
+        val _ = outline?.let { runCatching { it.close() } }
     }
 }
 

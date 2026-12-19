@@ -1,32 +1,28 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
+import net.minecraft.world.item.BowItem
 //? if >=1.21 {
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.Items
 //?} else {
 /*import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.render.Window as GuiGraphicsExtractor
-import net.minecraft.client.render.platform.GlStateManager
-import net.minecraft.item.BowItem
 import org.lwjgl.opengl.GL11
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation
-*///?} else {
-/*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.6 {
 //~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
 import net.minecraft.client.renderer.RenderPipelines
 //?}
-//? if >=1.21 && <1.21.4 {
+//? if <1.21.4 {
 /*import com.mojang.blaze3d.platform.GlStateManager
 *///?}
 //? if >=1.21.11 {
@@ -87,11 +83,14 @@ object CrosshairRenderer {
                 if (draw(graphics, profile, vanillaVisible) == null && indicator == null) return true
                 true
             }
+
             ModConfig.vanilla.enabled.get() == true -> {
                 if (!drawVanilla(graphics, vanillaVisible) && indicator == null) return true
                 true
             }
+
             indicator == null -> return false
+
             else -> false
         }
 
@@ -297,6 +296,7 @@ object CrosshairRenderer {
         return (floor((screenPixels - size * guiScale) / 2) / guiScale).toFloat()
     }
 
+    // options is still null while the game starts, even though modern Minecraft marks it non-null
     internal fun firstPerson(): Boolean =
         //? if >=1.21 {
         mc.options?.cameraType?.isFirstPerson ?: true
@@ -320,6 +320,7 @@ object CrosshairRenderer {
     internal fun guiScale(): Double {
         //? if >=1.21 {
         val window = mc.window
+        //~ if <1.21.11 '.guiScale.toDouble(),' -> '.guiScale,'
         return effectiveScale(window.guiScale.toDouble(), window.width, window.height, window.guiScaledWidth, window.guiScaledHeight)
         //?} else {
         /*val window = GuiGraphicsExtractor(mc)
@@ -353,7 +354,7 @@ object CrosshairRenderer {
             val drawing = item is BowItem || item is CrossbowItem
             val ticks = player.ticksUsingItem
             //?} else {
-            /*val drawing = player.itemInUse?.item is BowItem
+            /*val drawing = player.useItem?.item is BowItem
             val ticks = player.remainingItemUseDuration
             *///?}
             if (drawing) {
@@ -425,6 +426,7 @@ object CrosshairRenderer {
     }
     *///?}
 
+    // flat arguments mirror GuiGraphics.blit and avoid allocating a holder every frame
     @Suppress("LongParameterList")
     private fun blit(
         graphics: GuiGraphicsExtractor,

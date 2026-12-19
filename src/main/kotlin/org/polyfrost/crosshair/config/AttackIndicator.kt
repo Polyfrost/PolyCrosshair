@@ -28,7 +28,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
         title = "Blending Color",
@@ -52,7 +52,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val chargeColorsEnabled: Property<Boolean> = chargeColors.enableToggle!!
+    val chargeColorsEnabled: Property<Boolean> = checkNotNull(chargeColors.enableToggle)
     val chargingColor: Property<PolyColor> = chargeColors.color(
         id = "charging",
         title = "Charging Color",
@@ -66,7 +66,8 @@ class AttackIndicator(root: Tree) {
         default = PolyColor.rgba(85, 255, 85, 255),
     )
     val chargeColorsWithBlending: Property<Boolean> = chargeColors.switch(
-        "blending", "Use With Invert Colors",
+        "blending",
+        "Use With Invert Colors",
         description = "Uses these colors instead of the Blending Color while Invert Colors is on.",
         category = CATEGORY,
         default = false,
@@ -77,7 +78,10 @@ class AttackIndicator(root: Tree) {
         title = "Offset X",
         description = "How far right of its vanilla spot the indicator is drawn, in GUI pixels.",
         category = CATEGORY,
-        min = -64f, max = 64f, default = 0f, step = 1f,
+        min = -64f,
+        max = 64f,
+        default = 0f,
+        step = 1f,
     )
 
     val offsetY: Property<Float> = root.slider(
@@ -85,7 +89,10 @@ class AttackIndicator(root: Tree) {
         title = "Offset Y",
         description = "How far below its vanilla spot the indicator is drawn, in GUI pixels.",
         category = CATEGORY,
-        min = -64f, max = 64f, default = 0f, step = 1f,
+        min = -64f,
+        max = 64f,
+        default = 0f,
+        step = 1f,
     )
 
     private val scale = root.group(
@@ -96,13 +103,16 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val customScaleEnabled: Property<Boolean> = scale.enableToggle!!
+    val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
         title = "Scale",
         description = "The GUI scale to draw the indicator at. 2 matches the Normal GUI scale.",
         category = CATEGORY,
-        min = 0.5f, max = 6f, default = 2f, step = 0.5f,
+        min = 0.5f,
+        max = 6f,
+        default = 2f,
+        step = 0.5f,
     )
 
     private val attack = root.group(
@@ -113,25 +123,32 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val attackEnabled: Property<Boolean> = attack.enableToggle!!
+    val attackEnabled: Property<Boolean> = checkNotNull(attack.enableToggle)
     val attackSwords: Property<Boolean> = attack.switch("swords", "Swords", category = CATEGORY, default = true)
     val attackAxes: Property<Boolean> = attack.switch("axes", "Axes", category = CATEGORY, default = true)
     val attackTools: Property<Boolean> = attack.switch(
-        "tools", "Tools",
+        "tools",
+        "Tools",
         description = "Pickaxes, shovels and hoes.",
-        category = CATEGORY, default = true,
+        category = CATEGORY,
+        default = true,
     )
     val attackHeavy: Property<Boolean> = attack.switch(
-        "heavy", "Tridents, Maces and Spears",
-        category = CATEGORY, default = true,
+        "heavy",
+        "Tridents, Maces and Spears",
+        category = CATEGORY,
+        default = true,
     )
     val attackOther: Property<Boolean> = attack.switch(
-        "other", "Other Items",
+        "other",
+        "Other Items",
         description = "Everything else, including an empty hand.",
-        category = CATEGORY, default = true,
+        category = CATEGORY,
+        default = true,
     )
     val attackAlwaysReady: Property<Boolean> = attack.switch(
-        "always_ready", "Always Show When Ready",
+        "always_ready",
+        "Always Show When Ready",
         description = "Keeps the full indicator on screen once you can attack again, on every item and whether or not you're aiming at a mob.",
         category = CATEGORY,
         default = false,

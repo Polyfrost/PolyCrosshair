@@ -7,11 +7,5 @@
   "injectors": {
     "defaultRequire": 1,
     "maxShiftBy": 5
-  },
-  "client": [
-    "CrosshairMixin",
-    "DebugCrosshairMixin",
-    "EntityCrosshairMixin",
-    "MinecraftAccessor"
-  ]
+  }
 }

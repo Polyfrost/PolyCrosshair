@@ -13,8 +13,9 @@ import net.minecraft.client.gui.Hud;
 //?} else {
 /*import net.minecraft.client.gui.Gui;
 *///?}
-//? if >=1.21.6 {
-//~ if >=26.4 'com.mojang.renderpearl.api.pipeline.RenderPipeline' -> 'net.minecraft.client.gui.GuiPipeline'
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=1.21.6 {
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 //?}
 //? if >=1.21.11 {
@@ -31,48 +32,56 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(
-    //? if >=26.2 {
-    value = Hud.class,
-    //?} else {
-    /*value = Gui.class,
-    *///?}
-    priority = 1500
+        //? if >=26.2 {
+        value = Hud.class,
+        //?} else {
+        /*value = Gui.class,
+        *///?}
+        priority = 1500
 )
 public abstract class CrosshairMixin {
 
     @Unique
     private static final String CROSSHAIR_METHOD =
-        //? if >=26 {
-        "extractCrosshair";
-        //?} else {
-        /*"renderCrosshair";
-        *///?}
+            //? if >=26 {
+            "extractCrosshair";
+            //?} else {
+            /*"renderCrosshair";
+            *///?}
+
+    //? if >=1.21.11 {
+    @Unique
+    private static final String PIPELINE =
+            //? if >=26.4 {
+            /*"Lnet/minecraft/client/gui/GuiPipeline;";
+            *///?} else {
+            "Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;";
+            //?}
+    //?}
 
     @Unique
     private static final String BLIT_SPRITE =
-        //? if >=1.21.11 {
-        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
-        "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V";
-        //?} else {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V";
-        *///?}
+            //? if >=1.21.11 {
+            "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(" + PIPELINE + "Lnet/minecraft/resources/Identifier;IIII)V";
+            //?} else {
+            /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V";
+            *///?}
 
     @Unique
     private static final String BLIT_SPRITE_REGION =
-        //? if >=1.21.11 {
-        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
-        "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V";
-        //?} else {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
-        *///?}
+            //? if >=1.21.11 {
+            "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(" + PIPELINE + "Lnet/minecraft/resources/Identifier;IIIIIIII)V";
+            //?} else {
+            /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIIIIII)V";
+            *///?}
 
     @Unique
     private static final int BLIT_Y =
-        //? if >=1.21.4 {
-        3;
-        //?} else {
-        /*2;
-        *///?}
+            //? if >=1.21.4 {
+            3;
+            //?} else {
+            /*2;
+            *///?}
 
     @Unique
     private boolean polycrosshair$spriteReached;
@@ -86,68 +95,67 @@ public abstract class CrosshairMixin {
     //?}
 
     @WrapWithCondition(
-        method =
-        //? if >=26 {
-        "extractCrosshair"
-        //?} else {
-        /*"renderCrosshair"
-        *///?}
-        , at = @At(value = "INVOKE", ordinal = 0, target =
-        //? if >=1.21.11 {
-        //~ if >=26.4 'Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;' -> 'Lnet/minecraft/client/gui/GuiPipeline;'
-        "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
-        //?} else {
-        /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"
-        *///?}
-        ))
+            method =
+            //? if >=26 {
+            "extractCrosshair"
+            //?} else {
+            /*"renderCrosshair"
+            *///?}
+            , at = @At(value = "INVOKE", ordinal = 0, target =
+            //? if >=1.21.11 {
+            "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(" + PIPELINE + "Lnet/minecraft/resources/Identifier;IIII)V"
+            //?} else {
+            /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"
+            *///?}
+            ))
     private boolean polycrosshair$replaceSprite(
-        GuiGraphicsExtractor graphics,
-        //? if >=1.21.6 {
-        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
-        RenderPipeline pipeline,
-        //?}
-        //? if >=1.21.11 {
-        Identifier sprite,
-        //?} else {
-        /*ResourceLocation sprite,
-        *///?}
-        int x, int y, int width, int height) {
+            GuiGraphicsExtractor graphics,
+            //? if >=1.21.6 {
+            //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
+            RenderPipeline pipeline,
+            //?}
+            //? if >=1.21.11 {
+            Identifier sprite,
+            //?} else {
+            /*ResourceLocation sprite,
+            *///?}
+            int x, int y, int width, int height) {
         polycrosshair$spriteReached = true;
         return !CrosshairRenderer.INSTANCE.render(graphics, true);
     }
 
     @WrapWithCondition(method = CROSSHAIR_METHOD, at = {
-        @At(value = "INVOKE", target = BLIT_SPRITE, ordinal = 1),
-        @At(value = "INVOKE", target = BLIT_SPRITE, ordinal = 2),
+            @At(value = "INVOKE", target = BLIT_SPRITE, ordinal = 1),
+            @At(value = "INVOKE", target = BLIT_SPRITE, ordinal = 2),
     })
     private boolean polycrosshair$hideVanillaAttackIndicator(
-        GuiGraphicsExtractor graphics,
-        //? if >=1.21.6 {
-        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
-        RenderPipeline pipeline,
-        //?}
-        //? if >=1.21.11 {
-        Identifier sprite,
-        //?} else {
-        /*ResourceLocation sprite,
-        *///?}
-        int x, int y, int width, int height) {
+            GuiGraphicsExtractor graphics,
+            //? if >=1.21.6 {
+            //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
+            RenderPipeline pipeline,
+            //?}
+            //? if >=1.21.11 {
+            Identifier sprite,
+            //?} else {
+            /*ResourceLocation sprite,
+            *///?}
+            int x, int y, int width, int height) {
         return !AttackIndicatorRenderer.INSTANCE.replacesVanilla();
     }
 
     @WrapWithCondition(method = CROSSHAIR_METHOD, at = @At(value = "INVOKE", target = BLIT_SPRITE_REGION))
     private boolean polycrosshair$hideVanillaAttackIndicatorProgress(
-        GuiGraphicsExtractor graphics,
-        //? if >=1.21.6 {
-        //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
-        RenderPipeline pipeline,
-        //?}
-        //? if >=1.21.11 {
-        Identifier sprite,
-        //?} else {
-        /*ResourceLocation sprite,
-        *///?}
-        int spriteWidth, int spriteHeight, int u, int v, int x, int y, int width, int height) {
+            GuiGraphicsExtractor graphics,
+            //? if >=1.21.6 {
+            //~ if >=26.4 'RenderPipeline' -> 'GuiPipeline'
+            RenderPipeline pipeline,
+            //?}
+            //? if >=1.21.11 {
+            Identifier sprite,
+            //?} else {
+            /*ResourceLocation sprite,
+            *///?}
+            int spriteWidth, int spriteHeight, int u, int v, int x, int y, int width, int height) {
         return !AttackIndicatorRenderer.INSTANCE.replacesVanilla();
     }
 
@@ -182,27 +190,25 @@ public abstract class CrosshairMixin {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.render.Window;
 import org.polyfrost.crosshair.render.CrosshairRenderer;
 import org.polyfrost.crosshair.render.DebugCrosshairRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(GameGui.class)
+@Mixin(Gui.class)
 public abstract class CrosshairMixin {
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GameGui;hasCrosshair()Z"))
-    private boolean polycrosshair$replaceCrosshair(GameGui gui, Operation<Boolean> operation) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;hasCrosshair()Z"))
+    private boolean polycrosshair$replaceCrosshair(Gui gui, Operation<Boolean> operation, float partialTick, @Local Window window) {
         boolean original = operation.call(gui);
-        Minecraft minecraft = Minecraft.getInstance();
-        Window window = new Window(minecraft);
-        DebugCrosshairRenderer.INSTANCE.render(window, ((MinecraftAccessor) minecraft).getTimer().partialTick);
+        DebugCrosshairRenderer.INSTANCE.render(window, partialTick);
         return !CrosshairRenderer.INSTANCE.render(window, original) && original;
     }
 
-    @ModifyExpressionValue(method = "hasCrosshair", at = @At(value = "FIELD", target = "Lnet/minecraft/client/options/GameOptions;debugEnabled:Z"))
+    @ModifyExpressionValue(method = "hasCrosshair", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;debugEnabled:Z"))
     private boolean polycrosshair$keepCrosshair(boolean debug) {
         return debug && !DebugCrosshairRenderer.INSTANCE.customized();
     }
