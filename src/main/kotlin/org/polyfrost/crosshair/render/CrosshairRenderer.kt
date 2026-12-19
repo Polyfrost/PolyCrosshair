@@ -297,7 +297,6 @@ object CrosshairRenderer {
     }
 
     // options is still null while the game starts, even though modern Minecraft marks it non-null
-    @Suppress("UNNECESSARY_SAFE_CALL")
     internal fun firstPerson(): Boolean =
         //? if >=1.21 {
         mc.options?.cameraType?.isFirstPerson ?: true
