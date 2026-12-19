@@ -58,8 +58,11 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
         pixels[x, y] = color
         when (mirror) {
             MirrorMode.NONE -> Unit
+
             MirrorMode.HORIZONTAL -> pixels[last - x, y] = color
+
             MirrorMode.VERTICAL -> pixels[x, last - y] = color
+
             MirrorMode.QUADRANT -> {
                 pixels[last - x, y] = color
                 pixels[x, last - y] = color

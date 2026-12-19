@@ -81,7 +81,10 @@ class CrosshairProfile(
         title = "Offset X",
         description = "How far right of the crosshair this is drawn, in crosshair pixels.",
         category = category,
-        min = -32f, max = 32f, default = 0f, step = 1f,
+        min = -32f,
+        max = 32f,
+        default = 0f,
+        step = 1f,
     ) else null
 
     val offsetY: Property<Float>? = if (indicator) root.slider(
@@ -89,7 +92,10 @@ class CrosshairProfile(
         title = "Offset Y",
         description = "How far below the crosshair this is drawn, in crosshair pixels.",
         category = category,
-        min = -32f, max = 32f, default = 11f, step = 1f,
+        min = -32f,
+        max = 32f,
+        default = 11f,
+        step = 1f,
     ) else null
 
     private val orbit = if (indicator) root.group(
@@ -106,7 +112,10 @@ class CrosshairProfile(
         title = "Radius",
         description = "How far from the crosshair this circles, in crosshair pixels.",
         category = category,
-        min = 0f, max = 32f, default = 11f, step = 1f,
+        min = 0f,
+        max = 32f,
+        default = 11f,
+        step = 1f,
     )
 
     val attackIndicatorGap: Property<Float>? = if (indicator) root.slider(
@@ -114,7 +123,10 @@ class CrosshairProfile(
         title = "Attack Indicator Gap",
         description = "When this overlaps the vanilla attack indicator, the indicator moves down to sit this far below it.",
         category = category,
-        min = -16f, max = 16f, default = -2f, step = 1f,
+        min = -16f,
+        max = 16f,
+        default = -2f,
+        step = 1f,
     ) else null
 
     val gridSize: Property<Int> = root.dropdown(
@@ -148,7 +160,10 @@ class CrosshairProfile(
         title = "Outline Thickness",
         description = "How far the outline extends, in crosshair pixels.",
         category = category,
-        min = 0f, max = 1f, default = 0.5f, step = 0.01f,
+        min = 0f,
+        max = 1f,
+        default = 0.5f,
+        step = 0.01f,
     )
     val outlineColor: Property<PolyColor> = outline.color(
         id = "color",
@@ -187,7 +202,10 @@ class CrosshairProfile(
         title = "Health Threshold",
         description = "The health at or below which the crosshair changes color. 20 is full health.",
         category = category,
-        min = 1f, max = 20f, default = 6f, step = 1f,
+        min = 1f,
+        max = 20f,
+        default = 6f,
+        step = 1f,
     )
     val healthColor: Property<PolyColor> = health.color(
         id = "color",
@@ -210,7 +228,10 @@ class CrosshairProfile(
         title = "Animation Scale",
         description = "How far the crosshair spreads apart.",
         category = category,
-        min = 1f, max = 10f, default = 3f, step = 0.01f,
+        min = 1f,
+        max = 10f,
+        default = 3f,
+        step = 0.01f,
     )
 
     //? if >=1.21 {
@@ -228,7 +249,10 @@ class CrosshairProfile(
         title = "Animation Scale",
         description = "How far the crosshair spreads apart.",
         category = category,
-        min = 1f, max = 10f, default = 3f, step = 0.01f,
+        min = 1f,
+        max = 10f,
+        default = 3f,
+        step = 0.01f,
     )
     //?}
 
@@ -246,7 +270,10 @@ class CrosshairProfile(
         title = "Scale",
         description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
         category = category,
-        min = 0.5f, max = 6f, default = 2f, step = 0.5f,
+        min = 0.5f,
+        max = 6f,
+        default = 2f,
+        step = 0.5f,
     )
     val smoothScale: Property<Boolean> = scale.switch(
         id = "smooth",
