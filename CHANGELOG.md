@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Updated to OneConfig 1.12.1
 - Invisible teammates are no longer ignored when picking the target crosshair
 
 ### Fixed
