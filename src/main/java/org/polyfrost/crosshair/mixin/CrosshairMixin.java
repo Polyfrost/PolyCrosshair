@@ -107,7 +107,7 @@ public abstract class CrosshairMixin {
             //?} else {
             /*"Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V"
             *///?}
-        ))
+            ))
     private boolean polycrosshair$replaceSprite(
             GuiGraphicsExtractor graphics,
             //? if >=1.21.6 {
