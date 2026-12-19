@@ -28,7 +28,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
         title = "Blending Color",
@@ -52,7 +52,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val chargeColorsEnabled: Property<Boolean> = chargeColors.enableToggle!!
+    val chargeColorsEnabled: Property<Boolean> = checkNotNull(chargeColors.enableToggle)
     val chargingColor: Property<PolyColor> = chargeColors.color(
         id = "charging",
         title = "Charging Color",
@@ -96,7 +96,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val customScaleEnabled: Property<Boolean> = scale.enableToggle!!
+    val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
         title = "Scale",
@@ -113,7 +113,7 @@ class AttackIndicator(root: Tree) {
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val attackEnabled: Property<Boolean> = attack.enableToggle!!
+    val attackEnabled: Property<Boolean> = checkNotNull(attack.enableToggle)
     val attackSwords: Property<Boolean> = attack.switch("swords", "Swords", category = CATEGORY, default = true)
     val attackAxes: Property<Boolean> = attack.switch("axes", "Axes", category = CATEGORY, default = true)
     val attackTools: Property<Boolean> = attack.switch(
