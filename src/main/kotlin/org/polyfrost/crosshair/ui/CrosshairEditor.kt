@@ -1,3 +1,4 @@
+// the editor is built on OneConfig's and design-ui's experimental UI APIs
 @file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package org.polyfrost.crosshair.ui
