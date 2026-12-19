@@ -1,18 +1,17 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
+import net.minecraft.world.item.BowItem
 //? if >=1.21 {
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.Items
 //?} else {
 /*import com.mojang.blaze3d.platform.GlStateManager
 import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.render.Window as GuiGraphicsExtractor
-import net.minecraft.item.BowItem
 import org.lwjgl.opengl.GL11
 *///?}
 //? if >=1.21.11 {
