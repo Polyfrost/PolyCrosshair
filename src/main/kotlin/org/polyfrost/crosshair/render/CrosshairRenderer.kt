@@ -79,11 +79,14 @@ object CrosshairRenderer {
                 if (draw(graphics, profile, vanillaVisible) == null && indicator == null) return true
                 true
             }
+
             ModConfig.vanilla.enabled.get() == true -> {
                 if (!drawVanilla(graphics, vanillaVisible) && indicator == null) return true
                 true
             }
+
             indicator == null -> return false
+
             else -> false
         }
 

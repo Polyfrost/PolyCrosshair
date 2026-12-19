@@ -183,12 +183,17 @@ object AttackIndicatorRenderer {
     private fun attackApplies(stack: ItemStack): Boolean = with(ModConfig.attackIndicator) {
         val toggle = when {
             stack.`is`(ItemTags.SWORDS) -> attackSwords
+
             stack.`is`(ItemTags.AXES) -> attackAxes
+
             stack.`is`(ItemTags.PICKAXES) || stack.`is`(ItemTags.SHOVELS) || stack.`is`(ItemTags.HOES) -> attackTools
+
             //? if >=1.21.11 {
             stack.`is`(ItemTags.SPEARS) -> attackHeavy
+
             //?}
             stack.`is`(Items.TRIDENT) || stack.`is`(Items.MACE) -> attackHeavy
+
             else -> attackOther
         }
         toggle.get() == true

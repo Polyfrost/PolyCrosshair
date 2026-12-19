@@ -64,6 +64,7 @@ object TargetClassifier {
 
         return when (category) {
             MobCategory.MONSTER -> TargetKind.ENEMY
+
             MobCategory.CREATURE,
             MobCategory.WATER_CREATURE,
             //? if >=1.21

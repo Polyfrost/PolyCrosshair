@@ -58,7 +58,10 @@ class DebugCrosshair(root: Tree) {
         title = "Axis Width",
         description = "How thick each axis is, in screen pixels.",
         category = CATEGORY,
-        min = 1f, max = 10f, default = 2f, step = 1f,
+        min = 1f,
+        max = 10f,
+        default = 2f,
+        step = 1f,
     )
 
     val outlineWidth: Property<Float> = root.slider(
@@ -66,7 +69,10 @@ class DebugCrosshair(root: Tree) {
         title = "Axis Outline Width",
         description = "How thick each axis outline is, in screen pixels.",
         category = CATEGORY,
-        min = 1f, max = 20f, default = 4f, step = 1f,
+        min = 1f,
+        max = 20f,
+        default = 4f,
+        step = 1f,
     )
 
     val xAxis = DebugAxis(root, "x", "X", PolyColor.rgba(255, 0, 0, 255))
@@ -92,7 +98,10 @@ class DebugAxis(root: Tree, key: String, name: String, defaultColor: PolyColor) 
         title = "Length",
         description = "How long this axis is. With 3D Perspective on, 10 matches vanilla. With it off, this is in screen pixels.",
         category = CATEGORY,
-        min = 1f, max = 50f, default = 10f, step = 1f,
+        min = 1f,
+        max = 50f,
+        default = 10f,
+        step = 1f,
     )
     val color: Property<PolyColor> = axis.color(
         id = "color",

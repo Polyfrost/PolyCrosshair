@@ -124,7 +124,10 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     var reloads by remember(prop) { mutableIntStateOf(0) }
     val writing = remember(prop) { booleanArrayOf(false) }
     DisposableEffect(prop) {
-        val gridListener = Predicate<Int> { reloads++; false }
+        val gridListener = Predicate<Int> {
+            reloads++
+            false
+        }
         val imageListener = Predicate<String> {
             if (!writing[0]) reloads++
             false
@@ -150,6 +153,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
     var helpOpen by remember(prop) { mutableStateOf(false) }
+
     // LocalClipboard only has suspend functions, and the editor copies and pastes from click handlers
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
@@ -211,20 +215,45 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                         if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                         when (event.key) {
                             Key.Delete -> {
-                                mutate { state.snapshot(); state.clear() }
-                                persist(); true
+                                mutate {
+                                    state.snapshot()
+                                    state.clear()
+                                }
+                                persist()
+                                true
                             }
-                            Key.S -> { guides = !guides; true }
+
+                            Key.S -> {
+                                guides = !guides
+                                true
+                            }
+
                             Key.Z -> {
-                                if (state.undo()) { version++; persist() }
+                                if (state.undo()) {
+                                    version++
+                                    persist()
+                                }
                                 true
                             }
+
                             Key.Y -> {
-                                if (state.redo()) { version++; persist() }
+                                if (state.redo()) {
+                                    version++
+                                    persist()
+                                }
                                 true
                             }
-                            Key.W -> { mirror = mirror.next(); true }
-                            Key.C -> { tool = tool.next(); true }
+
+                            Key.W -> {
+                                mirror = mirror.next()
+                                true
+                            }
+
+                            Key.C -> {
+                                tool = tool.next()
+                                true
+                            }
+
                             else -> false
                         }
                     }
@@ -267,7 +296,10 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                                 if (erasing) {
                                     val hit = state.circles.list.lastOrNull { it.distanceTo(x, y) <= it.thickness / 2f + 0.5f }
                                     if (hit != null) {
-                                        mutate { state.snapshot(); removeMirrored(state.circles.list, hit, mirror, cells) }
+                                        mutate {
+                                            state.snapshot()
+                                            removeMirrored(state.circles.list, hit, mirror, cells)
+                                        }
                                         persist()
                                     }
                                     do {
@@ -377,12 +409,24 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 }
             }
 
-
             Column(Modifier.width(IntrinsicSize.Max).height(CANVAS_SIZE), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EditorButton("Undo", onClick = { if (state.undo()) { version++; persist() } }, enabled = state.canUndo)
-                EditorButton("Redo", onClick = { if (state.redo()) { version++; persist() } }, enabled = state.canRedo)
+                EditorButton("Undo", onClick = {
+                    if (state.undo()) {
+                        version++
+                        persist()
+                    }
+                }, enabled = state.canUndo)
+                EditorButton("Redo", onClick = {
+                    if (state.redo()) {
+                        version++
+                        persist()
+                    }
+                }, enabled = state.canRedo)
                 EditorButton("Clear", onClick = {
-                    mutate { state.snapshot(); state.clear() }
+                    mutate {
+                        state.snapshot()
+                        state.clear()
+                    }
                     persist()
                 })
                 EditorButton("Reset", onClick = { replace(profile.defaultImage) })
