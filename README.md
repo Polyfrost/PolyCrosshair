@@ -32,7 +32,8 @@ Shortcuts in the editor:
 ### Options
 
 - Outline with a custom color and thickness
-- Vanilla-style blending that inverts the colors behind the crosshair
+- Blend modes
+- Live preview in the settings
 - Change color when your health gets low
 - Dynamic crosshair that spreads while you draw a bow or after you attack (attack not on 1.8.9)
 - Custom scale that ignores your GUI scale

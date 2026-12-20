@@ -18,16 +18,14 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.ShulkerBoxBlock
 import org.polyfrost.crosshair.Compat
+import org.polyfrost.crosshair.config.BlendMode
 import org.polyfrost.crosshair.config.ModConfig
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
 //?} else {
 /*import net.minecraft.resources.ResourceLocation
 *///?}
-//? if >=1.21.6 {
-//~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
-import net.minecraft.client.renderer.RenderPipelines
-//?} else {
+//? if <1.21.6 {
 /*import com.mojang.blaze3d.systems.RenderSystem
 *///?}
 import kotlin.math.roundToInt
@@ -67,9 +65,20 @@ object AttackIndicatorRenderer {
         val alwaysReady = ModConfig.attackIndicator.attackAlwaysReady.get() == true && strength >= 1f
         val full = progress == null && (alwaysReady || fullyCharged(player, strength))
         if (progress == null && !full && strength >= 1f) return
-        val ready = full || (progress ?: strength) >= 1f
+        draw(graphics, x.toFloat(), y.toFloat(), factor, progress ?: strength, full)
+    }
 
-        val blending = ModConfig.attackIndicator.blendingEnabled.get() == true
+    internal fun drawPreview(graphics: GuiGraphicsExtractor, centerX: Float, centerY: Float) {
+        val factor = scaleFactor()
+        val progress = System.currentTimeMillis() % 1500 / 1000f
+        draw(graphics, centerX - 8 * factor, centerY - 8 * factor, factor, progress, full = progress >= 1f)
+    }
+
+    private fun draw(graphics: GuiGraphicsExtractor, x: Float, y: Float, factor: Float, progress: Float, full: Boolean) {
+        val ready = full || progress >= 1f
+
+        val blend = ModConfig.attackIndicator.blend
+        val blending = blend != null
         val color = with(ModConfig.attackIndicator) {
             val charge = chargeColorsEnabled.get() == true && (!blending || chargeColorsWithBlending.get() == true)
             when {
@@ -81,7 +90,7 @@ object AttackIndicatorRenderer {
         val argb = color.get()?.argb ?: -0x1
         //? if <1.21.4 {
         /*RenderSystem.enableBlend()
-        if (blending) CrosshairRenderer.invertingBlend() else RenderSystem.defaultBlendFunc()
+        Blending.apply(blend)
         RenderSystem.setShaderColor(
             (argb ushr 16 and 0xFF) / 255f,
             (argb ushr 8 and 0xFF) / 255f,
@@ -92,21 +101,21 @@ object AttackIndicatorRenderer {
         val pose = graphics.pose()
         pose.pushMatrix()
         //? if >=1.21.6 {
-        pose.translate(x.toFloat(), y.toFloat())
+        pose.translate(x, y)
         pose.scale(factor, factor)
         //?} else {
-        /*pose.translate(x.toFloat(), y.toFloat(), 0f)
+        /*pose.translate(x, y, 0f)
         pose.scale(factor, factor, 1f)
         *///?}
         if (full) {
-            sprite(graphics, FULL, 0, 0, 16, 16, blending, argb)
+            sprite(graphics, FULL, 0, 0, 16, 16, blend, argb)
         } else {
-            bar(graphics, 0, 0, progress ?: strength, blending, argb)
+            bar(graphics, 0, 0, progress, blend, argb)
         }
         pose.popMatrix()
         //? if <1.21.4 {
         /*RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
-        RenderSystem.defaultBlendFunc()
+        Blending.apply(null)
         RenderSystem.disableBlend()
         *///?}
     }
@@ -188,16 +197,16 @@ object AttackIndicatorRenderer {
         return strength >= 1f && player.currentItemAttackStrengthDelay > 5f && target.isAlive
     }
 
-    private fun bar(graphics: GuiGraphicsExtractor, x: Int, y: Int, progress: Float, blending: Boolean, argb: Int) {
-        sprite(graphics, BACKGROUND, x, y, 16, 4, blending, argb)
+    private fun bar(graphics: GuiGraphicsExtractor, x: Int, y: Int, progress: Float, blend: BlendMode?, argb: Int) {
+        sprite(graphics, BACKGROUND, x, y, 16, 4, blend, argb)
         val width = (progress.coerceIn(0f, 1f) * 17f).toInt()
-        if (width > 0) spriteRegion(graphics, PROGRESS, 16, 4, 0, 0, x, y, width, 4, blending, argb)
+        if (width > 0) spriteRegion(graphics, PROGRESS, 16, 4, 0, 0, x, y, width, 4, blend, argb)
     }
 
     @Suppress("LongParameterList")
-    private fun sprite(graphics: GuiGraphicsExtractor, id: ResourceLocation, x: Int, y: Int, width: Int, height: Int, blending: Boolean, argb: Int) {
+    private fun sprite(graphics: GuiGraphicsExtractor, id: ResourceLocation, x: Int, y: Int, width: Int, height: Int, blend: BlendMode?, argb: Int) {
         //? if >=1.21.6 {
-        graphics.blitSprite(if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED, id, x, y, width, height, argb)
+        graphics.blitSprite(Blending.pipeline(blend), id, x, y, width, height, argb)
         //?} else {
         /*graphics.blitSprite(id, x, y, width, height)
         *///?}
@@ -215,12 +224,11 @@ object AttackIndicatorRenderer {
         y: Int,
         width: Int,
         height: Int,
-        blending: Boolean,
+        blend: BlendMode?,
         argb: Int,
     ) {
         //? if >=1.21.6 {
-        val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
-        graphics.blitSprite(pipeline, id, spriteWidth, spriteHeight, u, v, x, y, width, height, argb)
+        graphics.blitSprite(Blending.pipeline(blend), id, spriteWidth, spriteHeight, u, v, x, y, width, height, argb)
         //?} else {
         /*graphics.blitSprite(id, spriteWidth, spriteHeight, u, v, x, y, width, height)
         *///?}

@@ -58,7 +58,20 @@ object DebugCrosshairRenderer {
             yaw += Math.PI
             pitch = -pitch
         }
+        val guiScale = CrosshairRenderer.guiScale().toFloat()
+        draw(graphics, yaw, pitch, windowWidth / guiScale / 2f, windowHeight / guiScale / 2f, windowHeight)
+    }
 
+    internal fun drawPreview(graphics: GuiGraphicsExtractor, centerX: Float, centerY: Float) {
+        //? if >=1.21 {
+        val windowHeight = mc.window.height
+        //?} else {
+        /*val windowHeight = mc.height
+        *///?}
+        draw(graphics, Math.toRadians(-35.0), Math.toRadians(25.0), centerX, centerY, windowHeight)
+    }
+
+    private fun draw(graphics: GuiGraphicsExtractor, yaw: Double, pitch: Double, centerX: Float, centerY: Float, windowHeight: Int) {
         val sinYaw = sin(yaw).toFloat()
         val cosYaw = cos(yaw).toFloat()
         val sinPitch = sin(pitch).toFloat()
@@ -72,8 +85,6 @@ object DebugCrosshairRenderer {
 
         val guiScale = CrosshairRenderer.guiScale().toFloat()
         val pixelSize = 1f / guiScale
-        val centerX = windowWidth * pixelSize / 2f
-        val centerY = windowHeight * pixelSize / 2f
         val outlineWidth = options.outlineWidth.get()?.roundToInt() ?: 1
         val axisWidth = options.axisWidth.get()?.roundToInt() ?: 1
         for (projected in axes) {

@@ -14,6 +14,7 @@ import org.polyfrost.oneconfig.api.config.v1.hidden
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.ModToggles
 import org.polyfrost.crosshair.Compat
+import org.polyfrost.crosshair.render.CrosshairPreview
 
 object ModConfig : KtConfig(
     "polycrosshair.json",
@@ -72,6 +73,7 @@ object ModConfig : KtConfig(
 
     init {
         addAliases(*arrayOf("crosshair"))
+        root.addMetadata("preview", CrosshairPreview)
 
         //? if >=1.21 {
         val profiles = listOf(normal, friendly, enemy, elytra)

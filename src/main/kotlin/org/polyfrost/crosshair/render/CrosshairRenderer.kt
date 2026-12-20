@@ -22,17 +22,11 @@ import net.minecraft.resources.Identifier as ResourceLocation
 *///?} else {
 /*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
-//? if >=1.21.6 {
-//~ if >=26.4 'renderer.RenderPipelines' -> 'gui.GuiPipeline'
-import net.minecraft.client.renderer.RenderPipelines
-//?}
-//? if >=1.21 && <1.21.4 {
-/*import com.mojang.blaze3d.platform.GlStateManager
-*///?}
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
 //?}
 import org.polyfrost.crosshair.Compat
+import org.polyfrost.crosshair.config.BlendMode
 import org.polyfrost.crosshair.config.CrosshairProfile
 import org.polyfrost.crosshair.config.ModConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
@@ -60,7 +54,7 @@ object CrosshairRenderer {
 
     private val mc: Minecraft get() = Minecraft.getInstance()
 
-    private class Bounds(val left: Int, val top: Int, val size: Int)
+    internal class Bounds(val left: Int, val top: Int, val size: Int)
 
     private var indicator: Bounds? = null
     private var indicatorGap = 0
@@ -96,13 +90,14 @@ object CrosshairRenderer {
         }
 
         //? if <1.21 {
-        /*GlStateManager.color4f(1f, 1f, 1f, 1f)
+        /*Blending.apply(null)
+        GlStateManager.color4f(1f, 1f, 1f, 1f)
         mc.textureManager.bind(GuiElement.ICONS_LOCATION)
         *///?} else if <1.21.4 {
         /*if (vanillaVisible) {
-            invertingBlend()
+            Blending.apply(BlendMode.INVERT, fade = false)
         } else {
-            RenderSystem.defaultBlendFunc()
+            Blending.apply(null)
             RenderSystem.disableBlend()
         }
         *///?}
@@ -119,7 +114,10 @@ object CrosshairRenderer {
 
     private fun draw(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, vanillaVisible: Boolean): Bounds? {
         if (!visible(profile.showInThirdPerson, profile.visibleInSpectator, vanillaVisible)) return null
+        return drawProfile(graphics, profile, null)
+    }
 
+    internal fun drawProfile(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, center: Pair<Float, Float>?): Bounds? {
         val cells = profile.grid.cells
         val factor = scaleFactor(profile)
         val texels = ceil(guiScale() * factor).toInt().coerceIn(1, MAX_TEXELS_PER_CELL)
@@ -137,29 +135,29 @@ object CrosshairRenderer {
         val top: Float
         if (smooth) {
             drawn = cells
-            left = centeredX(cells * factor) + offsetX.roundToInt() * factor
-            top = centeredY(cells * factor) + offsetY.roundToInt() * factor
+            left = centeredX(cells * factor, center?.first) + offsetX.roundToInt() * factor
+            top = centeredY(cells * factor, center?.second) + offsetY.roundToInt() * factor
         } else {
             drawn = (cells * factor).roundToInt().coerceAtLeast(1)
             val perCell = drawn.toFloat() / cells
             val shiftX = (offsetX * perCell).roundToInt()
             val shiftY = (offsetY * perCell).roundToInt()
-            left = centeredX(drawn.toFloat()) + shiftX
-            top = centeredY(drawn.toFloat()) + shiftY
+            left = centeredX(drawn.toFloat(), center?.first) + shiftX
+            top = centeredY(drawn.toFloat(), center?.second) + shiftY
         }
         val spread = spread(profile, factor / scale)
 
         transformed(graphics, left, top, scale, profile.rotation.get() ?: 0f, drawn / 2f) {
             texture.outline?.let { outline ->
-                drawLayer(graphics, outline, drawn, cells, spread, profile.outlineColor.get()?.argb ?: -0x1000000, inverted = false)
+                drawLayer(graphics, outline, drawn, cells, spread, profile.outlineColor.get()?.argb ?: -0x1000000, blend = null)
             }
 
-            val blending = profile.blendingEnabled.get() == true
-            val tint = if (blending) profile.blendingColor.get()?.argb ?: -0x1 else -0x1
-            drawLayer(graphics, texture.art, drawn, cells, spread, tint, inverted = blending)
+            val blend = profile.blend
+            val tint = if (blend != null) profile.blendingColor.get()?.argb ?: -0x1 else -0x1
+            drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
 
             healthTint(profile)?.let { color ->
-                drawLayer(graphics, texture.silhouette, drawn, cells, spread, color, inverted = false)
+                drawLayer(graphics, texture.silhouette, drawn, cells, spread, color, blend = null)
             }
         }
 
@@ -213,33 +211,40 @@ object CrosshairRenderer {
     private fun drawVanilla(graphics: GuiGraphicsExtractor, vanillaVisible: Boolean): Boolean {
         val options = ModConfig.vanilla
         if (!visible(options.showInThirdPerson, options.visibleInSpectator, vanillaVisible)) return false
+        drawVanillaAt(graphics, null)
+        return true
+    }
 
+    internal fun vanillaBlend(): BlendMode? =
+        if (ModConfig.vanilla.enabled.get() == true) ModConfig.vanilla.blend else BlendMode.INVERT
+
+    internal fun drawVanillaAt(graphics: GuiGraphicsExtractor, center: Pair<Float, Float>?) {
+        val options = ModConfig.vanilla
+        val customized = options.enabled.get() == true
         val guiScale = guiScale()
-        val texelSize = if (options.customScaleEnabled.get() == true) options.customScale.get()?.toDouble() ?: guiScale else guiScale
+        val texelSize = if (customized && options.customScaleEnabled.get() == true) options.customScale.get()?.toDouble() ?: guiScale else guiScale
         val factor = (texelSize / guiScale).toFloat()
-        //? if >=1.21 {
-        val guiWidth = graphics.guiWidth()
-        val guiHeight = graphics.guiHeight()
-        val vanillaLeft = (guiWidth - VANILLA_ART) / 2
-        val vanillaTop = (guiHeight - VANILLA_ART) / 2
-        //?} else {
-        /*val vanillaLeft = graphics.width / 2 - 7
-        val vanillaTop = graphics.height / 2 - 7
-        *///?}
 
         val left: Float
         val top: Float
-        if (options.fixCentering.get() == true) {
-            left = centeredX(VANILLA_ART * factor)
-            top = centeredY(VANILLA_ART * factor)
+        if (center != null || options.fixCentering.get() == true) {
+            left = centeredX(VANILLA_ART * factor, center?.first)
+            top = centeredY(VANILLA_ART * factor, center?.second)
         } else {
+            //? if >=1.21 {
+            val vanillaLeft = (graphics.guiWidth() - VANILLA_ART) / 2
+            val vanillaTop = (graphics.guiHeight() - VANILLA_ART) / 2
+            //?} else {
+            /*val vanillaLeft = graphics.width / 2 - 7
+            val vanillaTop = graphics.height / 2 - 7
+            *///?}
             val shift = VANILLA_ART / 2f * (1f - factor)
             left = vanillaLeft + shift
             top = vanillaTop + shift
         }
 
-        val blending = options.blendingEnabled.get() == true
-        val argb = (if (blending) options.blendingColor else options.color).get()?.argb ?: -0x1
+        val blend = vanillaBlend()
+        val argb = if (customized) (if (blend != null) options.blendingColor else options.color).get()?.argb ?: -0x1 else -0x1
 
         //? if >=1.21 {
         val pose = graphics.pose()
@@ -252,11 +257,10 @@ object CrosshairRenderer {
         pose.scale(factor, factor, 1f)
         *///?}
         //? if >=1.21.6 {
-        val pipeline = if (blending) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
-        graphics.blitSprite(pipeline, VANILLA_SPRITE, 0, 0, VANILLA_ART, VANILLA_ART, argb)
+        graphics.blitSprite(Blending.pipeline(blend), VANILLA_SPRITE, 0, 0, VANILLA_ART, VANILLA_ART, argb)
         //?} else {
         /*RenderSystem.enableBlend()
-        if (blending) invertingBlend() else RenderSystem.defaultBlendFunc()
+        Blending.apply(blend)
         RenderSystem.setShaderColor(
             (argb ushr 16 and 0xFF) / 255f,
             (argb ushr 8 and 0xFF) / 255f,
@@ -272,25 +276,31 @@ object CrosshairRenderer {
         GL11.glPushMatrix()
         GL11.glTranslatef(left, top, 0f)
         GL11.glScalef(factor, factor, 1f)
-        blit(graphics, GuiElement.ICONS_LOCATION, 0, 0, 16, 16, 0f, 0f, 16, 16, 256, 256, argb, blending)
+        blit(graphics, GuiElement.ICONS_LOCATION, 0, 0, 16, 16, 0f, 0f, 16, 16, 256, 256, argb, blend)
         GL11.glPopMatrix()
         *///?}
-        return true
     }
 
-    private fun centeredX(size: Float): Float =
+    private fun centeredX(size: Float, center: Float?): Float =
+        if (center != null) centeredOn(center, size) else
         //? if >=1.21 {
         centered(mc.window.width, size)
         //?} else {
         /*centered(mc.width, size)
         *///?}
 
-    private fun centeredY(size: Float): Float =
+    private fun centeredY(size: Float, center: Float?): Float =
+        if (center != null) centeredOn(center, size) else
         //? if >=1.21 {
         centered(mc.window.height, size)
         //?} else {
         /*centered(mc.height, size)
         *///?}
+
+    private fun centeredOn(center: Float, size: Float): Float {
+        val guiScale = guiScale()
+        return (floor((center - size / 2) * guiScale) / guiScale).toFloat()
+    }
 
     private fun centered(screenPixels: Int, size: Float): Float {
         val guiScale = guiScale()
@@ -387,10 +397,10 @@ object CrosshairRenderer {
         cells: Int,
         spread: Int,
         argb: Int,
-        inverted: Boolean,
+        blend: BlendMode?,
     ) {
         if (spread <= 0) {
-            blit(graphics, layer.location, 0, 0, drawn, drawn, 0f, 0f, layer.width, layer.height, layer.width, layer.height, argb, inverted)
+            blit(graphics, layer.location, 0, 0, drawn, drawn, 0f, 0f, layer.width, layer.height, layer.width, layer.height, argb, blend)
             return
         }
 
@@ -408,25 +418,14 @@ object CrosshairRenderer {
                 blit(
                     graphics, layer.location, dx, dy, size, size,
                     (cx * texels).toFloat(), (cy * texels).toFloat(), span * texels, span * texels,
-                    layer.width, layer.height, argb, inverted,
+                    layer.width, layer.height, argb, blend,
                 )
             }
         }
     }
 
-    //? if >=1.21 && <1.21.4 {
-    /*internal fun invertingBlend() {
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO,
-        )
-    }
-    *///?}
-
     @Suppress("LongParameterList")
-    private fun blit(
+    internal fun blit(
         graphics: GuiGraphicsExtractor,
         location: ResourceLocation,
         x: Int,
@@ -440,15 +439,12 @@ object CrosshairRenderer {
         textureWidth: Int,
         textureHeight: Int,
         argb: Int,
-        inverted: Boolean,
+        blend: BlendMode?,
     ) {
         //? if <1.21 {
         /*mc.textureManager.bind(location)
-        if (inverted) {
-            GlStateManager.blendFuncSeparate(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ZERO)
-        } else {
-            GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
-        }
+        GlStateManager.enableBlend()
+        Blending.apply(blend)
         GlStateManager.color4f(
             (argb ushr 16 and 0xFF) / 255f,
             (argb ushr 8 and 0xFF) / 255f,
@@ -458,7 +454,7 @@ object CrosshairRenderer {
         GuiElement.drawTexture(x, y, u, v, uWidth, vHeight, width, height, textureWidth.toFloat(), textureHeight.toFloat())
         *///?} else if <1.21.4 {
         /*RenderSystem.enableBlend()
-        if (inverted) invertingBlend() else RenderSystem.defaultBlendFunc()
+        Blending.apply(blend)
         RenderSystem.setShaderColor(
             (argb ushr 16 and 0xFF) / 255f,
             (argb ushr 8 and 0xFF) / 255f,
@@ -468,8 +464,7 @@ object CrosshairRenderer {
         graphics.blit(location, x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight)
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
         *///?} else {
-        val pipeline = if (inverted) RenderPipelines.CROSSHAIR else RenderPipelines.GUI_TEXTURED
-        graphics.blit(pipeline, location, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb)
+        graphics.blit(Blending.pipeline(blend), location, x, y, u, v, width, height, uWidth, vHeight, textureWidth, textureHeight, argb)
         //?}
     }
 }
