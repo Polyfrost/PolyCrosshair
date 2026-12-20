@@ -34,6 +34,7 @@ import net.minecraft.resources.Identifier
 import org.polyfrost.crosshair.mixin.RenderPipelinesAccessor
 //?} elif >=1.21 {
 /*import com.mojang.blaze3d.systems.RenderSystem
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.client.renderer.ShaderInstance
 import org.lwjgl.opengl.GL
@@ -109,11 +110,13 @@ object Blending {
     /*private var faded: Float? = null
 
     //? if >=1.21 {
+    // VulkanMod has no OpenGL context, so a raw GL call crashes
+    private val vulkan = FabricLoader.getInstance().isModLoaded("vulkanmod")
     private var shader: ShaderInstance? = null
     private var uniform = -1
 
     private fun fade(neutral: Float?) {
-        if (neutral == faded || GL.getCapabilities().glProgramUniform1i == 0L) return
+        if (vulkan || neutral == faded || GL.getCapabilities().glProgramUniform1i == 0L) return
         val current = GameRenderer.getPositionTexShader() ?: return
         if (current !== shader) {
             shader = current
@@ -156,15 +159,15 @@ object Blending {
 
     fun apply(mode: BlendMode?, fade: Boolean = true) {
         fade(if (fade) neutral(mode) else null)
-        GL20.glBlendEquationSeparate(
-            when (mode) {
-                BlendMode.SUBTRACT -> GL14.GL_FUNC_REVERSE_SUBTRACT
-                BlendMode.DARKEN -> GL14.GL_MIN
-                BlendMode.LIGHTEN -> GL14.GL_MAX
-                else -> GL14.GL_FUNC_ADD
-            },
-            GL14.GL_FUNC_ADD,
-        )
+        val equation = when (mode) {
+            BlendMode.SUBTRACT -> GL14.GL_FUNC_REVERSE_SUBTRACT
+            BlendMode.DARKEN -> GL14.GL_MIN
+            BlendMode.LIGHTEN -> GL14.GL_MAX
+            else -> GL14.GL_FUNC_ADD
+        }
+        //? if >=1.21
+        if (vulkan) RenderSystem.blendEquation(equation) else
+        GL20.glBlendEquationSeparate(equation, GL14.GL_FUNC_ADD)
         val (src, dst, srcAlpha, dstAlpha) = when (mode) {
             null -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
             BlendMode.INVERT -> intArrayOf(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)

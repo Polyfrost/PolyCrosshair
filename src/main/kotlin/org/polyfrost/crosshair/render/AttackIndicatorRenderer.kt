@@ -71,7 +71,9 @@ object AttackIndicatorRenderer {
     internal fun drawPreview(graphics: GuiGraphicsExtractor, centerX: Float, centerY: Float) {
         val factor = scaleFactor()
         val progress = System.currentTimeMillis() % 1500 / 1000f
-        draw(graphics, centerX - 8 * factor, centerY - 8 * factor, factor, progress, full = progress >= 1f)
+        val x = centerX - 8 * factor + (ModConfig.attackIndicator.offsetX.get() ?: 0f).roundToInt()
+        val y = centerY - 8 * factor + (ModConfig.attackIndicator.offsetY.get() ?: 0f).roundToInt()
+        draw(graphics, x, y, factor, progress, full = progress >= 1f)
     }
 
     private fun draw(graphics: GuiGraphicsExtractor, x: Float, y: Float, factor: Float, progress: Float, full: Boolean) {

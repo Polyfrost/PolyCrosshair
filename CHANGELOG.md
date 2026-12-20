@@ -1,6 +1,7 @@
 # 2.1.0
 - Added Blend Modes
 - Added a live preview
+- Opacity now works while the crosshair inverts colors
 - Added support for Minecraft 26.4.1
 - Updated to OneConfig 1.12.1
 
