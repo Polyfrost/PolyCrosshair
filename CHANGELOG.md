@@ -1,3 +1,10 @@
+# 2.1.0
+- Added Blend Modes
+- Added a live preview
+- Opacity now works while the crosshair inverts colors
+- Added support for Minecraft 26.4.1
+- Updated to OneConfig 1.12.1
+
 # 2.0.14
 - Crosshair image is no longer decoded every frame
 - Fixed crosshair being hidden in third person when another mod shows it
