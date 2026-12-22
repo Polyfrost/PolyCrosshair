@@ -9,10 +9,8 @@ import net.minecraft.client.render.Window as GuiGraphicsExtractor
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation
-*///?} else {
-/*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 import org.polyfrost.crosshair.config.ModConfig
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
@@ -20,6 +18,7 @@ import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview
 import org.polyfrost.oneconfig.internal.ui.shell.ShellController
 import kotlin.math.max
 
+// ConfigPreview is part of OneConfig's experimental UI API
 @OptIn(ExperimentalOneConfigUiApi::class)
 object CrosshairPreview : ConfigPreview {
 
@@ -41,8 +40,8 @@ object CrosshairPreview : ConfigPreview {
     private val gradient = GradientFade()
 
     //? if >=1.21 {
-    override fun render(graphics: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) =
-        draw(graphics, width, height, mouseX, mouseY)
+    override fun render(ctx: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) =
+        draw(ctx, width, height, mouseX, mouseY)
     //?} else {
     /*override fun render(width: Int, height: Int, mouseX: Int, mouseY: Int, tickDelta: Float) {
         draw(GuiGraphicsExtractor(Minecraft.getInstance()), width, height, mouseX, mouseY)
