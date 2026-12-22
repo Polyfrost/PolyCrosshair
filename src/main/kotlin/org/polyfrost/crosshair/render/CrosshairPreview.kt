@@ -81,7 +81,8 @@ object CrosshairPreview : ConfigPreview {
             //~ if <1.21 'graphics.fill' -> 'GuiElement.fill'
             graphics.fill(x, 0, x + 1, blocksTop, alpha shl 24 or gray * 0x010101)
         }
-        for ((i, block) in BLOCKS.withIndex()) {
+        for (i in BLOCKS.indices) {
+            val block = BLOCKS[i]
             val left = i * width / BLOCKS.size
             val right = (i + 1) * width / BLOCKS.size
             CrosshairRenderer.blit(graphics, block.texture, left, blocksTop, right - left, height - blocksTop, 0f, 0f, 16, 16, 16, 16, block.tint, blend = null)
@@ -91,14 +92,14 @@ object CrosshairPreview : ConfigPreview {
         val x = if (hovered) mouseX.toFloat() else width / 2f
         val y = if (hovered) mouseY.toFloat() else height / 2f
         when {
-            profile != null -> CrosshairRenderer.drawProfile(graphics, profile, x to y)
+            profile != null -> CrosshairRenderer.drawProfile(graphics, profile, x, y)
 
             //? if >=1.21
             tab == "Attack Indicator" -> AttackIndicatorRenderer.drawPreview(graphics, x, y)
 
             tab == "Debug Crosshair" -> DebugCrosshairRenderer.drawPreview(graphics, x, y)
 
-            else -> CrosshairRenderer.drawVanillaAt(graphics, x to y)
+            else -> CrosshairRenderer.drawVanillaAt(graphics, x, y)
         }
         //? if <1.21.6
         /*Blending.apply(null)*/

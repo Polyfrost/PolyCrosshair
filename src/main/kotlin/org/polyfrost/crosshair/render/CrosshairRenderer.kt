@@ -45,6 +45,9 @@ object CrosshairRenderer {
 
     private const val FULL_SWING_PITCH = 30f
 
+    // stands in for a missing coordinate, since a nullable Float would be boxed every frame
+    private const val WINDOW_CENTER = Float.NaN
+
     //? if >=1.21 {
     private val VANILLA_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair")
     //?}
@@ -114,10 +117,10 @@ object CrosshairRenderer {
 
     private fun draw(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, vanillaVisible: Boolean): Bounds? {
         if (!visible(profile.showInThirdPerson, profile.visibleInSpectator, vanillaVisible)) return null
-        return drawProfile(graphics, profile, null)
+        return drawProfile(graphics, profile, WINDOW_CENTER, WINDOW_CENTER)
     }
 
-    internal fun drawProfile(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, center: Pair<Float, Float>?): Bounds? {
+    internal fun drawProfile(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, centerX: Float, centerY: Float): Bounds? {
         val cells = profile.grid.cells
         val factor = scaleFactor(profile)
         val texels = ceil(guiScale() * factor).toInt().coerceIn(1, MAX_TEXELS_PER_CELL)
@@ -135,15 +138,15 @@ object CrosshairRenderer {
         val top: Float
         if (smooth) {
             drawn = cells
-            left = centeredX(cells * factor, center?.first) + offsetX.roundToInt() * factor
-            top = centeredY(cells * factor, center?.second) + offsetY.roundToInt() * factor
+            left = centeredX(cells * factor, centerX) + offsetX.roundToInt() * factor
+            top = centeredY(cells * factor, centerY) + offsetY.roundToInt() * factor
         } else {
             drawn = (cells * factor).roundToInt().coerceAtLeast(1)
             val perCell = drawn.toFloat() / cells
             val shiftX = (offsetX * perCell).roundToInt()
             val shiftY = (offsetY * perCell).roundToInt()
-            left = centeredX(drawn.toFloat(), center?.first) + shiftX
-            top = centeredY(drawn.toFloat(), center?.second) + shiftY
+            left = centeredX(drawn.toFloat(), centerX) + shiftX
+            top = centeredY(drawn.toFloat(), centerY) + shiftY
         }
         val spread = spread(profile, factor / scale)
 
@@ -210,14 +213,14 @@ object CrosshairRenderer {
     private fun drawVanilla(graphics: GuiGraphicsExtractor, vanillaVisible: Boolean): Boolean {
         val options = ModConfig.vanilla
         if (!visible(options.showInThirdPerson, options.visibleInSpectator, vanillaVisible)) return false
-        drawVanillaAt(graphics, null)
+        drawVanillaAt(graphics, WINDOW_CENTER, WINDOW_CENTER)
         return true
     }
 
     internal fun vanillaBlend(): BlendMode? =
         if (ModConfig.vanilla.enabled.get() == true) ModConfig.vanilla.blend else BlendMode.INVERT
 
-    internal fun drawVanillaAt(graphics: GuiGraphicsExtractor, center: Pair<Float, Float>?) {
+    internal fun drawVanillaAt(graphics: GuiGraphicsExtractor, centerX: Float, centerY: Float) {
         val options = ModConfig.vanilla
         val customized = options.enabled.get() == true
         val guiScale = guiScale()
@@ -226,9 +229,9 @@ object CrosshairRenderer {
 
         val left: Float
         val top: Float
-        if (center != null || options.fixCentering.get() == true) {
-            left = centeredX(VANILLA_ART * factor, center?.first)
-            top = centeredY(VANILLA_ART * factor, center?.second)
+        if (!centerX.isNaN() || options.fixCentering.get() == true) {
+            left = centeredX(VANILLA_ART * factor, centerX)
+            top = centeredY(VANILLA_ART * factor, centerY)
         } else {
             //? if >=1.21 {
             val vanillaLeft = (graphics.guiWidth() - VANILLA_ART) / 2
@@ -280,16 +283,16 @@ object CrosshairRenderer {
         *///?}
     }
 
-    private fun centeredX(size: Float, center: Float?): Float =
-        if (center != null) centeredOn(center, size) else
+    private fun centeredX(size: Float, center: Float): Float =
+        if (!center.isNaN()) centeredOn(center, size) else
             //? if >=1.21 {
             centered(mc.window.width, size)
             //?} else {
             /*centered(mc.width, size)
             *///?}
 
-    private fun centeredY(size: Float, center: Float?): Float =
-        if (center != null) centeredOn(center, size) else
+    private fun centeredY(size: Float, center: Float): Float =
+        if (!center.isNaN()) centeredOn(center, size) else
             //? if >=1.21 {
             centered(mc.window.height, size)
             //?} else {

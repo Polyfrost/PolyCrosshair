@@ -53,10 +53,13 @@ import org.lwjgl.opengl.GL20
 *///?}
 
 object Blending {
-    private fun neutral(mode: BlendMode?): Float? = when (mode) {
-        BlendMode.MULTIPLY, BlendMode.DARKEN -> 1f
-        BlendMode.SCREEN, BlendMode.INVERT, BlendMode.LIGHTEN -> 0f
-        else -> null
+    private const val NO_FADE = -1
+
+    // the shade (0 or 1) that leaves the background unchanged, which transparent pixels fade to
+    private fun neutral(mode: BlendMode?): Int = when (mode) {
+        BlendMode.MULTIPLY, BlendMode.DARKEN -> 1
+        BlendMode.SCREEN, BlendMode.INVERT, BlendMode.LIGHTEN -> 0
+        else -> NO_FADE
     }
 
     //? if >=1.21.6 {
@@ -90,7 +93,7 @@ object Blending {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withLocation(Identifier.fromNamespaceAndPath("polycrosshair", "pipeline/gui_textured_${mode.name.lowercase()}$opSuffix"))
-            .apply { neutral(mode)?.let { withShaderDefine(BlendShader.NEUTRAL, it) } }
+            .apply { if (neutral(mode) != NO_FADE) withShaderDefine(BlendShader.NEUTRAL, neutral(mode).toFloat()) }
             .build()
         return mode to GuiPipeline.of { pipeline }
     }
@@ -102,11 +105,11 @@ object Blending {
             .withColorTargetState(ColorTargetState(function))
             //?} else
             //.withBlend(function)
-            .apply { neutral(mode)?.let { withShaderDefine(BlendShader.NEUTRAL, it) } }
+            .apply { if (neutral(mode) != NO_FADE) withShaderDefine(BlendShader.NEUTRAL, neutral(mode).toFloat()) }
             .build()
     //?}
     //?} else {
-    /*private var faded: Float? = null
+    /*private var faded = NO_FADE
 
     //? if >=1.21 {
     // VulkanMod has no OpenGL context, so a raw GL call crashes
@@ -114,24 +117,24 @@ object Blending {
     private var shader: ShaderInstance? = null
     private var uniform = -1
 
-    private fun fade(neutral: Float?) {
+    private fun fade(neutral: Int) {
         if (vulkan || neutral == faded || GL.getCapabilities().glProgramUniform1i == 0L) return
         val current = GameRenderer.getPositionTexShader() ?: return
         if (current !== shader) {
             shader = current
             uniform = GL20.glGetUniformLocation(current.id, BlendShader.NEUTRAL)
         }
-        GL41.glProgramUniform1i(current.id, uniform, if (neutral == null) 0 else 1 + neutral.toInt())
+        GL41.glProgramUniform1i(current.id, uniform, neutral + 1)
         faded = neutral
     }
     //?} else {
     /^private val black = BufferUtils.createFloatBuffer(4)
 
-    private fun fade(neutral: Float?) {
+    private fun fade(neutral: Int) {
         if (neutral == faded) return
         faded = neutral
         GlStateManager.activeTexture(GL13.GL_TEXTURE2)
-        if (neutral == null) {
+        if (neutral == NO_FADE) {
             GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)
             GlStateManager.disableTexture()
         } else {
@@ -143,7 +146,7 @@ object Blending {
             combine(GL13.GL_SOURCE0_RGB, GL13.GL_PREVIOUS)
             combine(GL13.GL_OPERAND0_RGB, GL11.GL_SRC_COLOR)
             combine(GL13.GL_SOURCE1_RGB, GL13.GL_CONSTANT)
-            combine(GL13.GL_OPERAND1_RGB, if (neutral == 1f) GL11.GL_ONE_MINUS_SRC_COLOR else GL11.GL_SRC_COLOR)
+            combine(GL13.GL_OPERAND1_RGB, if (neutral == 1) GL11.GL_ONE_MINUS_SRC_COLOR else GL11.GL_SRC_COLOR)
             combine(GL13.GL_SOURCE2_RGB, GL13.GL_PREVIOUS)
             combine(GL13.GL_OPERAND2_RGB, GL11.GL_SRC_ALPHA)
             combine(GL13.GL_COMBINE_ALPHA, GL11.GL_REPLACE)
@@ -157,7 +160,7 @@ object Blending {
     ^///?}
 
     fun apply(mode: BlendMode?, fade: Boolean = true) {
-        fade(if (fade) neutral(mode) else null)
+        fade(if (fade) neutral(mode) else NO_FADE)
         val equation = when (mode) {
             BlendMode.SUBTRACT -> GL14.GL_FUNC_REVERSE_SUBTRACT
             BlendMode.DARKEN -> GL14.GL_MIN
@@ -167,19 +170,21 @@ object Blending {
         //? if >=1.21
         if (vulkan) RenderSystem.blendEquation(equation) else
         GL20.glBlendEquationSeparate(equation, GL14.GL_FUNC_ADD)
-        val (src, dst, srcAlpha, dstAlpha) = when (mode) {
-            null -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
-            BlendMode.INVERT -> intArrayOf(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
-            BlendMode.ADDITIVE -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
-            BlendMode.MULTIPLY -> intArrayOf(GL11.GL_ZERO, GL11.GL_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
-            BlendMode.SCREEN -> intArrayOf(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
-            BlendMode.SUBTRACT -> intArrayOf(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
-            BlendMode.DARKEN, BlendMode.LIGHTEN -> intArrayOf(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
+        when (mode) {
+            null -> blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
+            BlendMode.INVERT -> blendFunc(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
+            BlendMode.ADDITIVE -> blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
+            BlendMode.MULTIPLY -> blendFunc(GL11.GL_ZERO, GL11.GL_SRC_COLOR, GL11.GL_ZERO, GL11.GL_ONE)
+            BlendMode.SCREEN -> blendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_COLOR, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA)
+            BlendMode.SUBTRACT -> blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
+            BlendMode.DARKEN, BlendMode.LIGHTEN -> blendFunc(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE)
         }
+    }
+
+    private fun blendFunc(src: Int, dst: Int, srcAlpha: Int, dstAlpha: Int) =
         //? if >=1.21 {
         RenderSystem.blendFuncSeparate(src, dst, srcAlpha, dstAlpha)
         //?} else
         //GlStateManager.blendFuncSeparate(src, dst, srcAlpha, dstAlpha)
-    }
     *///?}
 }
