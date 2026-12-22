@@ -19,6 +19,8 @@ public class GlCommandEncoderMixin {
     @Unique
     private static int polycrosshair$equation = GL14.GL_FUNC_ADD;
 
+    // identity is how the game itself decides whether the pipeline changed
+    @SuppressWarnings("ReferenceEquality")
     @Inject(method = "applyPipelineState", at = @At("HEAD"))
     private void polycrosshair$applyBlendOp(RenderPipeline pipeline, CallbackInfo ci) {
         if (pipeline == lastPipeline) return;
