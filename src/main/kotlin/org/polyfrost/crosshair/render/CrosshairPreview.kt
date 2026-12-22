@@ -53,17 +53,24 @@ object CrosshairPreview : ConfigPreview {
         val tab = openTab()
         val profile = when (tab) {
             "Normal" -> ModConfig.normal
+
             "Friendly" -> ModConfig.friendly
+
             "Enemy" -> ModConfig.enemy
+
             //? if >=1.21
             "Elytra" -> ModConfig.elytra
+
             else -> null
         }
         val blend = when {
             profile != null -> profile.blend
+
             //? if >=1.21
             tab == "Attack Indicator" -> ModConfig.attackIndicator.blend
+
             tab == "Debug Crosshair" -> null
+
             else -> CrosshairRenderer.vanillaBlend()
         }
 
@@ -86,9 +93,12 @@ object CrosshairPreview : ConfigPreview {
         val y = if (hovered) mouseY.toFloat() else height / 2f
         when {
             profile != null -> CrosshairRenderer.drawProfile(graphics, profile, x to y)
+
             //? if >=1.21
             tab == "Attack Indicator" -> AttackIndicatorRenderer.drawPreview(graphics, x, y)
+
             tab == "Debug Crosshair" -> DebugCrosshairRenderer.drawPreview(graphics, x, y)
+
             else -> CrosshairRenderer.drawVanillaAt(graphics, x to y)
         }
         //? if <1.21.6

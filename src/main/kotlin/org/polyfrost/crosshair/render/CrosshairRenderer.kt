@@ -282,19 +282,19 @@ object CrosshairRenderer {
 
     private fun centeredX(size: Float, center: Float?): Float =
         if (center != null) centeredOn(center, size) else
-        //? if >=1.21 {
-        centered(mc.window.width, size)
-        //?} else {
-        /*centered(mc.width, size)
-        *///?}
+            //? if >=1.21 {
+            centered(mc.window.width, size)
+            //?} else {
+            /*centered(mc.width, size)
+            *///?}
 
     private fun centeredY(size: Float, center: Float?): Float =
         if (center != null) centeredOn(center, size) else
-        //? if >=1.21 {
-        centered(mc.window.height, size)
-        //?} else {
-        /*centered(mc.height, size)
-        *///?}
+            //? if >=1.21 {
+            centered(mc.window.height, size)
+            //?} else {
+            /*centered(mc.height, size)
+            *///?}
 
     private fun centeredOn(center: Float, size: Float): Float {
         val guiScale = guiScale()
