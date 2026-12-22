@@ -31,7 +31,6 @@ import net.minecraft.resources.Identifier
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
-import org.polyfrost.crosshair.mixin.RenderPipelinesAccessor
 //?} elif >=1.21 {
 /*import com.mojang.blaze3d.systems.RenderSystem
 import net.fabricmc.loader.api.FabricLoader
@@ -97,7 +96,7 @@ object Blending {
     }
     *///?} else {
     private fun variant(mode: BlendMode, function: BlendFunction, opSuffix: String = "") =
-        mode to RenderPipeline.builder(RenderPipelinesAccessor.`polycrosshair$guiTexturedSnippet`())
+        mode to RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("polycrosshair", "pipeline/gui_textured_${mode.name.lowercase()}$opSuffix"))
             //? if >=26.1 {
             .withColorTargetState(ColorTargetState(function))
