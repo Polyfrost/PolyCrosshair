@@ -48,6 +48,9 @@ object CrosshairRenderer {
     // stands in for a missing coordinate, since a nullable Float would be boxed every frame
     private const val WINDOW_CENTER = Float.NaN
 
+    // fully transparent, so drawing it would change nothing anyway
+    private const val NO_TINT = 0
+
     //? if >=1.21 {
     private val VANILLA_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair")
     //?}
@@ -126,7 +129,8 @@ object CrosshairRenderer {
         val texels = ceil(guiScale() * factor).toInt().coerceIn(1, MAX_TEXELS_PER_CELL)
         val texture = CrosshairTextures.get(profile, texels) ?: return null
 
-        val (offsetX, offsetY) = offset(profile)
+        val offsetX = offsetX(profile)
+        val offsetY = offsetY(profile)
         //? if <1.21 {
         /*GlStateManager.enableAlphaTest()
         *///?}
@@ -159,8 +163,8 @@ object CrosshairRenderer {
             val tint = if (blend != null) profile.blendingColor.get()?.argb ?: -0x1 else -0x1
             val healthTint = healthTint(profile)
             // An opaque tint replaces the art. Drawing both would add up the opacity of see-through pixels.
-            if (healthTint == null || healthTint ushr 24 != 0xFF) drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
-            if (healthTint != null) drawLayer(graphics, texture.tintMask, drawn, cells, spread, healthTint, blend = null)
+            if (healthTint ushr 24 != 0xFF) drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
+            if (healthTint != NO_TINT) drawLayer(graphics, texture.tintMask, drawn, cells, spread, healthTint, blend = null)
         }
 
         return Bounds(floor(left).toInt(), floor(top).toInt(), ceil(drawn * scale).toInt())
@@ -199,16 +203,25 @@ object CrosshairRenderer {
         *///?}
     }
 
-    private fun offset(profile: CrosshairProfile): Pair<Float, Float> {
+    // one function per axis, since returning both would allocate every frame
+    private fun offsetX(profile: CrosshairProfile): Float {
         //? if >=1.21 {
-        if (profile.orbitEnabled?.get() == true) {
-            val pitch = Math.toRadians((-(mc.player?.xRot ?: 0f) * 90f / FULL_SWING_PITCH).coerceIn(-90f, 90f).toDouble())
-            val radius = profile.orbitRadius?.get() ?: 0f
-            return (cos(pitch) * radius).toFloat() to (sin(pitch) * radius).toFloat()
-        }
+        if (profile.orbitEnabled?.get() == true) return (cos(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
         //?}
-        return (profile.offsetX?.get() ?: 0f) to (profile.offsetY?.get() ?: 0f)
+        return profile.offsetX?.get() ?: 0f
     }
+
+    private fun offsetY(profile: CrosshairProfile): Float {
+        //? if >=1.21 {
+        if (profile.orbitEnabled?.get() == true) return (sin(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
+        //?}
+        return profile.offsetY?.get() ?: 0f
+    }
+
+    //? if >=1.21 {
+    private fun orbitAngle(): Double =
+        Math.toRadians((-(mc.player?.xRot ?: 0f) * 90f / FULL_SWING_PITCH).coerceIn(-90f, 90f).toDouble())
+    //?}
 
     private fun drawVanilla(graphics: GuiGraphicsExtractor, vanillaVisible: Boolean): Boolean {
         val options = ModConfig.vanilla
@@ -386,12 +399,12 @@ object CrosshairRenderer {
         return (spread * factor).roundToInt()
     }
 
-    private fun healthTint(profile: CrosshairProfile): Int? {
-        if (profile.healthEnabled.get() != true) return null
-        val player = mc.player ?: return null
-        val threshold = profile.healthThreshold.get() ?: return null
-        if (player.health > threshold) return null
-        return profile.healthColor.get()?.argb
+    private fun healthTint(profile: CrosshairProfile): Int {
+        if (profile.healthEnabled.get() != true) return NO_TINT
+        val player = mc.player ?: return NO_TINT
+        val threshold = profile.healthThreshold.get() ?: return NO_TINT
+        if (player.health > threshold) return NO_TINT
+        return profile.healthColor.get()?.argb ?: NO_TINT
     }
 
     private fun drawLayer(
