@@ -1,3 +1,6 @@
+# Unreleased changes
+- Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
+
 # 2.1.0
 - Added Blend Modes
 - Added a live preview
