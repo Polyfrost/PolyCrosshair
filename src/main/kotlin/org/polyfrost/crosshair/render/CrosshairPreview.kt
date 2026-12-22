@@ -22,18 +22,19 @@ import kotlin.math.max
 @OptIn(ExperimentalOneConfigUiApi::class)
 object CrosshairPreview : ConfigPreview {
 
-    private class Block(name: String, legacyName: String = name, val tint: Int = -1) {
+    private class Block(name: String, val tint: Int = -1) {
         //? if >=1.21 {
         val texture: ResourceLocation = ResourceLocation.withDefaultNamespace("textures/block/$name.png")
         //?} else
-        //val texture = ResourceLocation("textures/blocks/$legacyName.png")
+        //val texture = ResourceLocation("textures/blocks/$name.png")
     }
 
     private val BLOCKS = listOf(
         Block("obsidian"),
         Block("netherrack"),
         Block("stone"),
-        Block("grass_block_top", "grass_top", tint = 0xFF91BD59.toInt()),
+        //~ if <1.21 'grass_block_top' -> 'grass_top'
+        Block("grass_block_top", tint = 0xFF91BD59.toInt()),
         Block("snow"),
     )
 
