@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(Program.class)
+// VulkanMod overwrites compileShaderInternal at the default priority, and only later mixins can inject into that
+@Mixin(value = Program.class, priority = 1100)
 public class ProgramMixin {
     @ModifyArg(
         method = "compileShaderInternal",
