@@ -5,6 +5,7 @@ plugins {
 }
 
 polyfrost {
+    fabricApi = false
     oneconfig()
 }
 
