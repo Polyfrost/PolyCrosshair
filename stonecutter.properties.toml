@@ -7,6 +7,3 @@ deps.compose = "1.12.1"
 
 publish.modrinth = "obfJASPU"
 publish.curseforge = "1147783"
-
-["1.21.1"]
-mod.mc_releases = ["1.21", "1.21.1"]

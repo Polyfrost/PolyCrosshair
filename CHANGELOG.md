@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
 
+### Removed
+
+- The Minecraft 1.21.1 version is no longer listed for 1.21, where it never started
+
 ### Fixed
 
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
