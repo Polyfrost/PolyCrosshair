@@ -191,6 +191,7 @@ public abstract class CrosshairMixin {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.render.Window;
 import org.polyfrost.crosshair.render.CrosshairRenderer;
@@ -202,9 +203,10 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CrosshairMixin {
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;hasCrosshair()Z"))
-    private boolean polycrosshair$replaceCrosshair(Gui gui, Operation<Boolean> operation, float partialTick, @Local Window window) {
+    private boolean polycrosshair$replaceCrosshair(Gui gui, Operation<Boolean> operation, @Local Window window) {
         boolean original = operation.call(gui);
-        DebugCrosshairRenderer.INSTANCE.render(window, partialTick);
+        // not the method's partialTick: Polydium's HUD cache replays this call on later frames with old arguments
+        DebugCrosshairRenderer.INSTANCE.render(window, Minecraft.getInstance().timer.partialTick);
         return !CrosshairRenderer.INSTANCE.render(window, original) && original;
     }
 
