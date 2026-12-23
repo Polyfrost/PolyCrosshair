@@ -7,3 +7,4 @@ deps.compose = "1.12.1"
 
 publish.modrinth = "obfJASPU"
 publish.curseforge = "1147783"
+publish.github = "Polyfrost/PolyCrosshair"
