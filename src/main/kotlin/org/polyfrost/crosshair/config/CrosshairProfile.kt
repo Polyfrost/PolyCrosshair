@@ -75,6 +75,14 @@ class CrosshairProfile(
         min = 0f, max = 360f, default = 0f, step = 1f, unit = "°",
     )
 
+    val replaceNormal: Property<Boolean>? = if (indicator) root.switch(
+        id = "${key}_replace",
+        title = "Replace Normal Crosshair",
+        description = "Shows only this crosshair, in the center of the screen, instead of drawing it below the Normal one.",
+        category = category,
+        default = false,
+    ) else null
+
     val offsetX: Property<Float>? = if (indicator) root.slider(
         id = "${key}_offset_x",
         title = "Offset X",
@@ -305,6 +313,7 @@ class CrosshairProfile(
         add("image", image)
         add("circles", circles)
         add("rotation", rotation)
+        add("replace", replaceNormal)
         add("offset_x", offsetX)
         add("offset_y", offsetY)
         add("orbit", orbitEnabled)

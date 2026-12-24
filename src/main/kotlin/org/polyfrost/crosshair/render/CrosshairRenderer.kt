@@ -67,13 +67,16 @@ object CrosshairRenderer {
         val profile = if (ModConfig.enabled) {
             //? if >=1.21 {
             val elytra = ModConfig.elytra
-            if (elytra.enabled.get() == true && !Compat.addonsElytra && mc.player?.getItemBySlot(EquipmentSlot.CHEST)?.`is`(Items.ELYTRA) == true) {
+            val worn = elytra.enabled.get() == true && !Compat.addonsElytra && mc.player?.getItemBySlot(EquipmentSlot.CHEST)?.`is`(Items.ELYTRA) == true
+            val replacesNormal = worn && elytra.replaceNormal?.get() == true
+            if (worn && !replacesNormal) {
                 indicator = draw(graphics, elytra, vanillaVisible)
                 indicatorGap = elytra.attackIndicatorGap?.get()?.roundToInt() ?: 0
                 indicatorGuiWidth = graphics.guiWidth()
             }
-            //?}
-            ModConfig.profile(TargetClassifier.current())
+            if (replacesNormal) elytra else ModConfig.profile(TargetClassifier.current())
+            //?} else
+            //ModConfig.profile(TargetClassifier.current())
         } else null
 
         val replaced = when {
@@ -198,6 +201,7 @@ object CrosshairRenderer {
 
     private fun offset(profile: CrosshairProfile): Pair<Float, Float> {
         //? if >=1.21 {
+        if (profile.replaceNormal?.get() == true) return 0f to 0f
         if (profile.orbitEnabled?.get() == true) {
             val pitch = Math.toRadians((-(mc.player?.xRot ?: 0f) * 90f / FULL_SWING_PITCH).coerceIn(-90f, 90f).toDouble())
             val radius = profile.orbitRadius?.get() ?: 0f

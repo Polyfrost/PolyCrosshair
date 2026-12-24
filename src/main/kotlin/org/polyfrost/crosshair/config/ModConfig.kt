@@ -91,6 +91,10 @@ object ModConfig : KtConfig(
                 profile.offsetX?.dependsOn(orbit, expected = false)
                 profile.offsetY?.dependsOn(orbit, expected = false)
             }
+            profile.replaceNormal?.let { replace ->
+                listOfNotNull(profile.offsetX, profile.offsetY, profile.orbitEnabled, profile.orbitRadius, profile.attackIndicatorGap)
+                    .forEach { it.dependsOn(replace, expected = false) }
+            }
         }
 
         options("vanilla").forEach {
