@@ -6,7 +6,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -38,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -152,6 +152,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val interaction = rememberInteractionSource()
     val hovered by interaction.collectIsHoveredAsState()
     val focus = remember(prop) { FocusRequester() }
+    var editorFocused by remember { mutableStateOf(false) }
 
     fun persist() {
         writing[0] = true
@@ -161,6 +162,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             writing[0] = false
         }
         ModConfig.save()
+        if (!editorFocused) runCatching { focus.requestFocus() }
     }
 
     fun mutate(block: () -> Unit) {
@@ -188,7 +190,27 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     }
 
     Column(
-        Modifier.fillMaxWidth().hoverable(interaction).captureKeybinds().padding(vertical = 4.dp),
+        Modifier
+            .fillMaxWidth()
+            .hoverable(interaction)
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (event.key) {
+                    Key.Delete -> {
+                        mutate { state.snapshot(); state.clear() }
+                        persist(); true
+                    }
+                    Key.S -> { guides = !guides; true }
+                    Key.Z -> { if (state.undo()) { version++; persist() }; true }
+                    Key.Y -> { if (state.redo()) { version++; persist() }; true }
+                    Key.W -> { mirror = mirror.next(); true }
+                    Key.C -> { tool = tool.next(); true }
+                    else -> false
+                }
+            }
+            .onFocusChanged { editorFocused = it.hasFocus }
+            .captureKeybinds()
+            .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -198,24 +220,9 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .clip(theme.backgroundShape)
                     .border(1.dp, theme.borderColor, theme.backgroundShape)
                     .pointerHoverIcon(PointerIcon.Crosshair)
-                    .onKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                        when (event.key) {
-                            Key.Delete -> {
-                                mutate { state.snapshot(); state.clear() }
-                                persist(); true
-                            }
-                            Key.S -> { guides = !guides; true }
-                            Key.Z -> { if (state.undo()) { version++; persist() }; true }
-                            Key.Y -> { if (state.redo()) { version++; persist() }; true }
-                            Key.W -> { mirror = mirror.next(); true }
-                            Key.C -> { tool = tool.next(); true }
-                            else -> false
-                        }
-                    }
                     .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
-                    .focusable()
+                    .focusTarget()
                     .pointerInput(state, mirror, pen, tool, thickness) {
                         awaitEachGesture {
                             val cell = size.width / cells.toFloat()
