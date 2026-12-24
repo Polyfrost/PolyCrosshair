@@ -1,7 +1,14 @@
+# 2.1.1
+- Added 56 crosshair presets, including see-through ones
+- The friendly crosshair now shows on villagers, golems and axolotls
+- The health color shift now keeps the opacity of see-through pixels
+- Fixed rounded corners in the crosshair outline
+- Fixed the Undo and Redo buttons not updating
+- Vanilla crosshair options are greyed out while they aren't used
+
 # 2.1.0
 - Added Blend Modes
 - Added a live preview
-- Added crosshair presets, including see-through ones
 - Opacity now works while the crosshair inverts colors
 - Added support for Minecraft 26.4.1
 - Updated to OneConfig 1.12.1
