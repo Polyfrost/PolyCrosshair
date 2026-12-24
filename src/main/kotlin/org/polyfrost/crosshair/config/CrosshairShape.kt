@@ -35,7 +35,7 @@ data class CrosshairShape(
 
         fun arm(length: Int, dirX: Int, dirY: Int) {
             for (d in gap + 1..gap + length) {
-                for (o in band) plot(dirX * d + dirY * o, dirY * d + dirX * o)
+                for (o in band) plot(dirX * d + abs(dirY) * o, dirY * d + abs(dirX) * o)
             }
         }
 
