@@ -196,6 +196,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
+                    Key.Escape -> helpOpen.also { helpOpen = false }
                     Key.Delete -> {
                         mutate { state.snapshot(); state.clear() }
                         persist(); true
