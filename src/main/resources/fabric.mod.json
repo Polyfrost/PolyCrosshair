@@ -9,7 +9,8 @@
     ],
     "contact": {
         "homepage": "https://polyfrost.org",
-        "sources": "https://github.com/Polyfrost/PolyCrosshair"
+        "sources": "https://github.com/Polyfrost/PolyCrosshair",
+        "issues": "https://github.com/Polyfrost/PolyCrosshair/issues"
     },
     "license": "LGPL-3.0-or-later",
     "icon": "assets/polycrosshair/default.png",
@@ -30,5 +31,12 @@
         "fabricloader": ">=${loader_version}",
         "fabric-language-kotlin": "*",
         "oneconfigv1": ">=${oneconfig_version}"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/polyfrost"
+            }
+        }
     }
 }
