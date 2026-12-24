@@ -382,7 +382,14 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 PenColor()
                 EditorButton("Save") {
                     val current = favoriteOf(state.pixels, state.circles)
-                    if (!state.isEmpty() && current !in favorites) ModConfig.setFavorites(favorites + current)
+                    when {
+                        state.isEmpty() -> shareStatus.show(EMPTY, NotificationType.ERROR)
+                        current in favorites -> shareStatus.show(ALREADY_SAVED, NotificationType.INFO)
+                        else -> {
+                            ModConfig.setFavorites(favorites + current)
+                            shareStatus.show(SAVED, NotificationType.SUCCESS)
+                        }
+                    }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EditorButton("Copy", Modifier.weight(1f)) {
@@ -569,6 +576,9 @@ private const val FAVORITE_CIRCLES = "|"
 private const val SHARE_STATUS_MILLIS = 1500L
 private const val COPIED = "Copied!"
 private const val INVALID = "Invalid code"
+private const val SAVED = "Saved!"
+private const val ALREADY_SAVED = "Already saved"
+private const val EMPTY = "Nothing to save"
 
 private fun favoriteOf(pixels: CrosshairPixels, circles: CrosshairCircles): String {
     val base64 = pixels.toBase64()
