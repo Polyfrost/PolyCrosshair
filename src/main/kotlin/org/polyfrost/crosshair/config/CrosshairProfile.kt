@@ -254,7 +254,7 @@ class CrosshairProfile(
         title = "Scale",
         description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
         category = category,
-        min = 0.5f, max = 6f, default = 2f, step = 0.5f,
+        min = 0.5f, max = 16f, default = 2f, step = 0.5f,
     )
     val smoothScale: Property<Boolean> = scale.switch(
         id = "smooth",
