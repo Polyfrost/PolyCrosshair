@@ -1,5 +1,7 @@
 package org.polyfrost.crosshair.config
 
+import kotlin.math.min
+
 /** Patterns use `#` for a solid pixel, `1` to `9` for 10% to 90% opacity, and `.` for an empty one. */
 enum class CrosshairPreset(val label: String, pattern: String) {
     PLUS(
@@ -749,16 +751,19 @@ enum class CrosshairPreset(val label: String, pattern: String) {
         require(rows.size % 2 == 1 && rows.size <= GridSize.ONE.cells && rows.all { it.length == rows.size }) { "preset $name must be an odd square up to ${GridSize.ONE.cells} wide" }
     }
 
-    fun pixels(): CrosshairPixels {
+    /** Centered on a grid of up to 1x, and shrunk to fit if [cells] is smaller than the pattern. */
+    fun pixels(cells: Int = GridSize.ONE.cells): CrosshairPixels {
         val out = CrosshairPixels(rows.size)
         rows.forEachIndexed { y, row ->
             row.forEachIndexed { x, c ->
                 when (c) {
                     '#' -> out[x, y] = -1
-                    in '1'..'9' -> out[x, y] = ((c - '0') * 255 / 10 shl 24) or 0xFFFFFF
+                    // Rounded up, because 1.8.9 drops pixels at 10% opacity or less.
+                    in '1'..'9' -> out[x, y] = (((c - '0') * 255 + 9) / 10 shl 24) or 0xFFFFFF
                 }
             }
         }
-        return out.resized(GridSize.ONE.cells, stretch = false)
+        val grid = min(cells, GridSize.ONE.cells)
+        return out.resized(grid, stretch = rows.size > grid)
     }
 }

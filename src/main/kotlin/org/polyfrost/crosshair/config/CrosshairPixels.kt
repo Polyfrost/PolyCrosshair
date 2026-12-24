@@ -81,6 +81,15 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
     fun silhouette(): CrosshairPixels {
         val out = CrosshairPixels(size)
         for (i in argb.indices) {
+            if (argb[i] ushr 24 != 0) out.argb[i] = -1
+        }
+        return out
+    }
+
+    /** White copy that keeps each pixel's opacity, to be tinted when drawn. */
+    fun tintMask(): CrosshairPixels {
+        val out = CrosshairPixels(size)
+        for (i in argb.indices) {
             if (argb[i] ushr 24 != 0) out.argb[i] = argb[i] or 0xFFFFFF
         }
         return out

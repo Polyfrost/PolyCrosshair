@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 
 class CrosshairTexture(
     val art: Layer,
-    val silhouette: Layer,
+    val tintMask: Layer,
     val outline: Layer?,
 ) {
     //~ if >=26.4 'DynamicTexture' -> 'TextureResources'
@@ -43,7 +43,7 @@ class CrosshairTexture(
 
     fun close() {
         runCatching { art.close() }
-        runCatching { silhouette.close() }
+        runCatching { tintMask.close() }
         outline?.let { runCatching { it.close() } }
     }
 }
@@ -94,11 +94,10 @@ object CrosshairTextures {
     private fun build(id: String, pixels: CrosshairPixels, circles: CrosshairCircles, key: Key): CrosshairTexture {
         val scale = key.scale
         val art = pixels.scaled(scale).also { circles.paint(it, scale) }
-        val silhouette = pixels.silhouette().scaled(scale).also { circles.paint(it, scale, override = -1) }
-        val outline = if (key.outlineEnabled) outline(pixels, circles, silhouette, key.thickness, scale) else null
+        val outline = if (key.outlineEnabled) outline(pixels, circles, key.thickness, scale) else null
         return CrosshairTexture(
             upload("${id}_art", art),
-            upload("${id}_mask", silhouette),
+            upload("${id}_mask", art.tintMask()),
             outline?.let { upload("${id}_outline", it) },
         )
     }
@@ -106,12 +105,12 @@ object CrosshairTextures {
     private fun outline(
         pixels: CrosshairPixels,
         circles: CrosshairCircles,
-        silhouette: CrosshairPixels,
         thickness: Float,
         scale: Int,
     ): CrosshairPixels? {
         val square = pixels.outline(thickness, scale)
         if (circles.isEmpty()) return square
+        val silhouette = pixels.silhouette().scaled(scale).also { circles.paint(it, scale, override = -1) }
         val rings = circles.coverage(scale, thickness)
         val out = CrosshairPixels(silhouette.size)
         var drew = false

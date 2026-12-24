@@ -429,7 +429,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
                     CrosshairPreset.entries.chunked(perRow).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
-                            row.forEach { preset -> Preset(preset) { replace(preset.pixels().toBase64()) } }
+                            row.forEach { preset -> Preset(preset, cells) { replace(preset.pixels(cells).toBase64()) } }
                         }
                     }
                 }
@@ -492,9 +492,9 @@ private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
 }
 
 @Composable
-private fun Preset(preset: CrosshairPreset, onLoad: () -> Unit) {
+private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
     val theme = OneConfigTheme.current
-    val pixels = remember(preset) { preset.pixels() }
+    val pixels = remember(preset, cells) { preset.pixels(cells) }
     val interaction = rememberInteractionSource()
     val hovered by interaction.collectIsHoveredAsState()
     Box(

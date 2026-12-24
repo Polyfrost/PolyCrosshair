@@ -154,11 +154,10 @@ object CrosshairRenderer {
 
             val blend = profile.blend
             val tint = if (blend != null) profile.blendingColor.get()?.argb ?: -0x1 else -0x1
-            drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
-
-            healthTint(profile)?.let { color ->
-                drawLayer(graphics, texture.silhouette, drawn, cells, spread, color, blend = null)
-            }
+            val healthTint = healthTint(profile)
+            // An opaque tint replaces the art. Drawing both would add up the opacity of see-through pixels.
+            if (healthTint == null || healthTint ushr 24 != 0xFF) drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
+            if (healthTint != null) drawLayer(graphics, texture.tintMask, drawn, cells, spread, healthTint, blend = null)
         }
 
         return Bounds(floor(left).toInt(), floor(top).toInt(), ceil(drawn * scale).toInt())
