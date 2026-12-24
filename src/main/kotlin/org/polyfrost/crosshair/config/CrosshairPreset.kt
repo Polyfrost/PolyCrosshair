@@ -751,7 +751,9 @@ enum class CrosshairPreset(val label: String, pattern: String) {
         require(rows.size % 2 == 1 && rows.size <= GridSize.ONE.cells && rows.all { it.length == rows.size }) { "preset $name must be an odd square up to ${GridSize.ONE.cells} wide" }
     }
 
-    /** Centered on a grid of up to 1x, and shrunk to fit if [cells] is smaller than the pattern. */
+    fun fits(cells: Int): Boolean = rows.size <= cells
+
+    /** Centered on a grid of [cells], up to 1x. */
     fun pixels(cells: Int = GridSize.ONE.cells): CrosshairPixels {
         val out = CrosshairPixels(rows.size)
         rows.forEachIndexed { y, row ->
@@ -763,7 +765,6 @@ enum class CrosshairPreset(val label: String, pattern: String) {
                 }
             }
         }
-        val grid = min(cells, GridSize.ONE.cells)
-        return out.resized(grid, stretch = rows.size > grid)
+        return out.resized(min(cells, GridSize.ONE.cells), stretch = false)
     }
 }

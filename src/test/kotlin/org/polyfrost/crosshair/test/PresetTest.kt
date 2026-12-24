@@ -10,13 +10,16 @@ import org.polyfrost.crosshair.config.GridSize
 class PresetTest {
 
     @Test
-    fun `every preset fits every grid`() {
+    fun `every preset that fits a grid keeps its shape on it`() {
         for (preset in CrosshairPreset.entries) for (grid in GridSize.entries) for (stretch in listOf(true, false)) {
+            if (!preset.fits(grid.cells)) continue
             val applied = CrosshairPixels.load(preset.pixels(grid.cells).toBase64(), grid.cells, stretch)
             val case = "${preset.label} on ${grid.label}, stretch $stretch"
 
             assertFalse(applied.isEmpty(), case)
-            for (y in 0 until grid.cells) assertEquals(applied[0, y] == 0, applied[grid.cells - 1, y] == 0, case)
+            if (!stretch || grid.cells <= GridSize.ONE.cells) {
+                assertEquals(preset.pixels().argb.filter { it != 0 }, applied.argb.filter { it != 0 }, case)
+            }
         }
     }
 

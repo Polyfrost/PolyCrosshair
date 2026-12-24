@@ -427,7 +427,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val perRow = ((maxWidth + PRESET_GAP) / (PRESET_SIZE + PRESET_GAP)).toInt().coerceAtLeast(1)
                 Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
-                    CrosshairPreset.entries.chunked(perRow).forEach { row ->
+                    CrosshairPreset.entries.filter { it.fits(cells) }.chunked(perRow).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
                             row.forEach { preset -> Preset(preset, cells) { replace(preset.pixels(cells).toBase64()) } }
                         }
