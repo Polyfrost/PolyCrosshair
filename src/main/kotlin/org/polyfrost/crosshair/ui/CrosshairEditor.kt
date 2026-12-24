@@ -67,9 +67,11 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
+import org.polyfrost.crosshair.config.CrosshairShape
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
+import org.polyfrost.crosshair.config.ShapeType
 import org.polyfrost.crosshair.config.VectorShape
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
@@ -86,8 +88,10 @@ import org.polyfrost.oneconfig.api.ui.v1.components.Shortcut
 import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutGroup
 import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutInput
 import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutSheetPanel
+import org.polyfrost.oneconfig.api.ui.v1.components.Slider
 import org.polyfrost.oneconfig.api.ui.v1.components.StatusText
 import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
+import org.polyfrost.oneconfig.api.ui.v1.components.Switch
 import org.polyfrost.oneconfig.api.ui.v1.components.Text
 import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
 import org.polyfrost.oneconfig.api.ui.v1.components.captureKeybinds
@@ -145,6 +149,9 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
     var helpOpen by remember(prop) { mutableStateOf(false) }
+    var rawShape by remember(prop) { mutableStateOf(CrosshairShape()) }
+    val shape = rawShape.fit(cells)
+    val shaping = remember(state) { booleanArrayOf(false) }
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val shareStatus = rememberStatusMessage(SHARE_STATUS_MILLIS)
@@ -180,6 +187,22 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             state.circles.list.addAll(CrosshairCircles.load(circles, cells, stretch).list)
         }
         persist()
+    }
+
+    fun generate(next: CrosshairShape, commit: Boolean) {
+        rawShape = next
+        if (!shaping[0]) {
+            state.snapshot()
+            shaping[0] = true
+        }
+        mutate {
+            state.pixels.copyFrom(next.render(cells, pen))
+            state.circles.list.clear()
+        }
+        if (commit) {
+            shaping[0] = false
+            persist()
+        }
     }
 
     val focusManager = LocalFocusManager.current
@@ -437,6 +460,39 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             }
         }
 
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Generator", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+                ShapeType.entries.forEach { type ->
+                    Chip(type.label, selected = shape.type == type, onClick = { generate(shape.copy(type = type), commit = true) })
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("Center dot", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+                Switch(shape.centerDot, { generate(shape.copy(centerDot = it), commit = true) }, label = "Center dot")
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val max = cells / 2
+                val done = {
+                    if (shaping[0]) {
+                        shaping[0] = false
+                        persist()
+                    }
+                }
+                ShapeSlider("Width", shape.width, 0..max, Modifier.weight(1f), onDone = done) {
+                    generate(shape.copy(width = it), commit = false)
+                }
+                ShapeSlider("Height", shape.height, 0..max, Modifier.weight(1f), shape.type.usesHeight, done) {
+                    generate(shape.copy(height = it), commit = false)
+                }
+                ShapeSlider("Gap", shape.gap, 0..max, Modifier.weight(1f), shape.type.usesGap, done) {
+                    generate(shape.copy(gap = it), commit = false)
+                }
+                ShapeSlider("Thickness", shape.thickness, 1..(max / 2).coerceAtLeast(1), Modifier.weight(1f), onDone = done) {
+                    generate(shape.copy(thickness = it), commit = false)
+                }
+            }
+        }
+
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Tool", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
             Tool.entries.forEach { entry ->
@@ -522,6 +578,21 @@ private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
     ) {
         Canvas(Modifier.fillMaxSize().padding(4.dp)) { drawPixels(pixels) }
     }
+}
+
+@Composable
+private fun ShapeSlider(label: String, value: Int, range: IntRange, modifier: Modifier, enabled: Boolean = true, onDone: () -> Unit, onChange: (Int) -> Unit) {
+    Slider(
+        value.toFloat(),
+        { val next = it.roundToInt(); if (next != value) onChange(next) },
+        modifier,
+        range = range.first.toFloat()..range.last.toFloat(),
+        step = 1f,
+        enabled = enabled,
+        label = label,
+        valueText = { it.roundToInt().toString() },
+        onValueChangeFinished = onDone,
+    )
 }
 
 private fun DrawScope.drawPixels(pixels: CrosshairPixels) {
