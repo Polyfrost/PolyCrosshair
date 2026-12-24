@@ -422,20 +422,6 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Presets", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val perRow = ((maxWidth + PRESET_GAP) / (PRESET_SIZE + PRESET_GAP)).toInt().coerceAtLeast(1)
-                Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
-                    CrosshairPreset.entries.filter { it.fits(cells) }.chunked(perRow).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
-                            row.forEach { preset -> Preset(preset, cells) { replace(preset.pixels(cells).toBase64()) } }
-                        }
-                    }
-                }
-            }
-        }
-
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Tool", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
             Tool.entries.forEach { entry ->
@@ -455,6 +441,20 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             Text("Mirror", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
             MirrorMode.entries.forEach { mode ->
                 Chip(mode.label, selected = mirror == mode, onClick = { mirror = mode })
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Presets", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val perRow = ((maxWidth + PRESET_GAP) / (PRESET_SIZE + PRESET_GAP)).toInt().coerceAtLeast(1)
+                Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
+                    CrosshairPreset.entries.filter { it.fits(cells) }.chunked(perRow).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
+                            row.forEach { preset -> Preset(preset, cells) { replace(preset.pixels(cells).toBase64()) } }
+                        }
+                    }
+                }
             }
         }
     }
