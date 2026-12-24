@@ -1,5 +1,8 @@
 package org.polyfrost.crosshair.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import org.polyfrost.crosshair.config.Circle
 import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
@@ -15,8 +18,16 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
     private val undoStack = ArrayDeque<Snapshot>()
     private val redoStack = ArrayDeque<Snapshot>()
 
-    val canUndo: Boolean get() = undoStack.isNotEmpty()
-    val canRedo: Boolean get() = redoStack.isNotEmpty()
+    private var undoCount by mutableIntStateOf(0)
+    private var redoCount by mutableIntStateOf(0)
+
+    val canUndo: Boolean get() = undoCount > 0
+    val canRedo: Boolean get() = redoCount > 0
+
+    private fun syncCounts() {
+        undoCount = undoStack.size
+        redoCount = redoStack.size
+    }
 
     private fun current() = Snapshot(pixels.argb.copyOf(), circles.list.toList())
 
@@ -30,12 +41,14 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
         undoStack.addLast(current())
         if (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
         redoStack.clear()
+        syncCounts()
     }
 
     fun undo(): Boolean {
         val previous = undoStack.removeLastOrNull() ?: return false
         redoStack.addLast(current())
         restore(previous)
+        syncCounts()
         return true
     }
 
@@ -43,6 +56,7 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
         val next = redoStack.removeLastOrNull() ?: return false
         undoStack.addLast(current())
         restore(next)
+        syncCounts()
         return true
     }
 
