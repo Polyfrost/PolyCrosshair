@@ -158,13 +158,22 @@ class CrosshairProfile(
 
     private val blending = root.group(
         id = "${key}_blending",
-        title = "Invert Colors",
-        description = "Inverts the colors behind the crosshair, like the vanilla one, so it shows up on any background.",
+        title = "Blending",
+        description = "Blends the crosshair with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
         category = category,
         enableToggle = true,
         enabledByDefault = true,
     ) {}
     val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendMode: Property<Int> = blending.dropdown(
+        id = "mode",
+        title = "Blend Mode",
+        description = BLEND_MODE_DESCRIPTION,
+        category = category,
+        options = BlendMode.LABELS,
+        default = BlendMode.INVERT.ordinal,
+    )
+    val blend: BlendMode? get() = BlendMode.active(blendingEnabled, blendMode)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
         title = "Blending Color",
@@ -305,6 +314,7 @@ class CrosshairProfile(
         add("outline_thickness", outlineThickness)
         add("outline_color", outlineColor)
         add("blending", blendingEnabled)
+        add("blend_mode", blendMode)
         add("blending_color", blendingColor)
         add("health", healthEnabled)
         add("health_threshold", healthThreshold)
@@ -345,16 +355,20 @@ class CrosshairProfile(
         if (trimmed.startsWith(LEGACY_SHARE_PREFIX)) return importLegacy(trimmed)
         val checked = shareTree.applyShareCode(trimmed, SHARE_PREFIX) { it.id == "image" }
         if (checked !is ShareCodeResult.Success || "image" !in checked.applied) return false
+        resetBlendMode()
         shareTree.applyShareCode(trimmed, SHARE_PREFIX)
         revision++
         ModConfig.save()
         return true
     }
 
+    private fun resetBlendMode() = blendMode.set(BlendMode.INVERT.ordinal)
+
     private fun importLegacy(code: String): Boolean {
         val json = decodeShare(code) ?: return false
         val image = runCatching { json.get("image")?.asString }.getOrNull() ?: return false
         if (CrosshairPixels.fromBase64(image) == null) return false
+        resetBlendMode()
         for ((name, property) in shared) {
             val element = json.get(name) ?: continue
             runCatching {
@@ -382,6 +396,9 @@ class CrosshairProfile(
         return true
     }
 }
+
+internal const val BLEND_MODE_DESCRIPTION =
+    "How it mixes with the background. Invert flips the colors behind it, Additive brightens them, Multiply darkens them, Screen lightens them softly, Subtract takes its color away from them, and Darken and Lighten keep the darker or lighter of the two."
 
 private const val SHARE_PREFIX = "PolyCrosshair2-"
 private const val LEGACY_SHARE_PREFIX = "PolyCrosshair-"

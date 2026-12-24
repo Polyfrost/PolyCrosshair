@@ -4,6 +4,7 @@ import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.color
+import org.polyfrost.oneconfig.api.config.v1.dropdown
 import org.polyfrost.oneconfig.api.config.v1.enableToggle
 import org.polyfrost.oneconfig.api.config.v1.group
 import org.polyfrost.oneconfig.api.config.v1.slider
@@ -14,7 +15,7 @@ class VanillaCrosshair(root: Tree) {
     val enabled: Property<Boolean> = root.switch(
         id = "vanilla_enabled",
         title = "Customize Vanilla Crosshair",
-        description = "Applies these settings to the vanilla crosshair whenever it's showing instead of your custom one.",
+        description = "Applies these settings to the vanilla crosshair. Only used while Enabled or Use Normal Crosshair is off; otherwise your custom crosshair's settings apply.",
         category = CATEGORY,
         default = false,
     )
@@ -29,13 +30,22 @@ class VanillaCrosshair(root: Tree) {
 
     private val blending = root.group(
         id = "vanilla_blending",
-        title = "Invert Colors",
-        description = "Inverts the colors behind the crosshair so it shows up on any background.",
+        title = "Blending",
+        description = "Blends the crosshair with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = true,
     ) {}
     val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendMode: Property<Int> = blending.dropdown(
+        id = "mode",
+        title = "Blend Mode",
+        description = BLEND_MODE_DESCRIPTION,
+        category = CATEGORY,
+        options = BlendMode.LABELS,
+        default = BlendMode.INVERT.ordinal,
+    )
+    val blend: BlendMode? get() = BlendMode.active(blendingEnabled, blendMode)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
         title = "Blending Color",
@@ -46,7 +56,7 @@ class VanillaCrosshair(root: Tree) {
     val color: Property<PolyColor> = root.color(
         id = "vanilla_color",
         title = "Color",
-        description = "The crosshair's color while Invert Colors is off.",
+        description = "The crosshair's color while Blending is off.",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )

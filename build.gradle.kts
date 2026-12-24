@@ -91,21 +91,22 @@ dependencies {
                 containsUnpick()
             }
         })
+        testCompileOnly("net.ornithemc.osl-gen2:entrypoints:${sc.properties["deps.osl_entrypoints"] as String}")
     } else {
         loomx.applyMojangMappings()
     }
 
     modImplementation("net.fabricmc:fabric-loader:$loaderversion")
     modImplementation("org.polyfrost.oneconfig:$mcversion-$loader:$oneconfigversion")
-    for (module in arrayOf("config", "config-impl", "events", "hud", "internal", "notifications", "ui", "utils")) {
-        implementation("org.polyfrost.oneconfig:$module:$oneconfigversion")
-    }
 
     val compose = "1.12.1"
     compileOnly("org.jetbrains.compose.runtime:runtime-desktop:$compose")
     compileOnly("org.jetbrains.compose.foundation:foundation-desktop:$compose")
     compileOnly("org.jetbrains.compose.ui:ui-desktop:$compose")
     compileOnly("org.jetbrains.compose.ui:ui-util-desktop:$compose")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get<String>("deps.junit")}")
+    testImplementation("net.fabricmc:fabric-loader-junit:$loaderversion")
 
     errorprone("com.google.errorprone:error_prone_core:${sc.properties.get<String>("deps.errorprone")}")
 }
@@ -168,6 +169,10 @@ bloom {
 }
 
 tasks {
+    test { useJUnitPlatform() }
+
+    if (!isOrnithe) processTestResources { exclude("log4j2.xml") }
+
     processResources {
         val props = mapOf(
             "mod_id" to modid,

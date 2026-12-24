@@ -38,7 +38,6 @@ stonecutter parameters {
     // imports are swapped locally, since the mixin's RenderPipeline also becomes GuiPipeline
     replacements.string(eval(current.version, ">=26.4")) {
         replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
-        replace("RenderPipelines.CROSSHAIR", "GuiPipeline.CROSSHAIR")
     }
 }
 

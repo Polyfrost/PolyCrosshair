@@ -5,6 +5,7 @@ import org.polyfrost.compose.render.PolyColor
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.color
+import org.polyfrost.oneconfig.api.config.v1.dropdown
 import org.polyfrost.oneconfig.api.config.v1.enableToggle
 import org.polyfrost.oneconfig.api.config.v1.group
 import org.polyfrost.oneconfig.api.config.v1.slider
@@ -22,13 +23,22 @@ class AttackIndicator(root: Tree) {
 
     private val blending = root.group(
         id = "attack_indicator_blending",
-        title = "Invert Colors",
-        description = "Inverts the colors behind the indicator so it shows up on any background.",
+        title = "Blending",
+        description = "Blends the indicator with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = true,
     ) {}
     val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendMode: Property<Int> = blending.dropdown(
+        id = "mode",
+        title = "Blend Mode",
+        description = BLEND_MODE_DESCRIPTION,
+        category = CATEGORY,
+        options = BlendMode.LABELS,
+        default = BlendMode.INVERT.ordinal,
+    )
+    val blend: BlendMode? get() = BlendMode.active(blendingEnabled, blendMode)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
         title = "Blending Color",
@@ -39,7 +49,7 @@ class AttackIndicator(root: Tree) {
     val color: Property<PolyColor> = root.color(
         id = "attack_indicator_color",
         title = "Color",
-        description = "The indicator's color while Invert Colors and Charge Colors are off.",
+        description = "The indicator's color while Blending and Charge Colors are off.",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
@@ -66,8 +76,8 @@ class AttackIndicator(root: Tree) {
         default = PolyColor.rgba(85, 255, 85, 255),
     )
     val chargeColorsWithBlending: Property<Boolean> = chargeColors.switch(
-        "blending", "Use With Invert Colors",
-        description = "Uses these colors instead of the Blending Color while Invert Colors is on.",
+        "blending", "Use With Blending",
+        description = "Uses these colors instead of the Blending Color while Blending is on.",
         category = CATEGORY,
         default = false,
     )
