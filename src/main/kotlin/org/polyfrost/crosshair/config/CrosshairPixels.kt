@@ -8,7 +8,7 @@ import java.util.zip.InflaterInputStream
 import javax.imageio.ImageIO
 import javax.imageio.stream.MemoryCacheImageInputStream
 import javax.imageio.stream.MemoryCacheImageOutputStream
-import kotlin.math.ceil
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -119,34 +119,13 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
         }
         if (!any) return null
 
-        val reach = ceil(radius).toInt()
+        val reach = radius.toInt()
         for (y in 0 until size) {
             for (x in 0 until size) {
                 if (!isOpaque(x, y)) continue
-                val bx = x * s
-                val by = y * s
-                for (dy in -reach until s + reach) {
-                    val ty = by + dy
-                    if (ty < 0 || ty >= hi) continue
-                    val oy = when {
-                        dy < 0 -> -dy
-                        dy >= s -> dy - s + 1
-                        else -> 0
-                    }
-                    for (dx in -reach until s + reach) {
-                        val tx = bx + dx
-                        if (tx < 0 || tx >= hi) continue
-                        val ox = when {
-                            dx < 0 -> -dx
-                            dx >= s -> dx - s + 1
-                            else -> 0
-                        }
-                        if (ox == 0 && oy == 0) {
-                            grown[ty * hi + tx] = true
-                        } else {
-                            val dist2 = (ox * ox + oy * oy).toFloat()
-                            if (dist2 <= radius * radius) grown[ty * hi + tx] = true
-                        }
+                for (ty in max(0, y * s - reach) until min(hi, (y + 1) * s + reach)) {
+                    for (tx in max(0, x * s - reach) until min(hi, (x + 1) * s + reach)) {
+                        grown[ty * hi + tx] = true
                     }
                 }
             }
