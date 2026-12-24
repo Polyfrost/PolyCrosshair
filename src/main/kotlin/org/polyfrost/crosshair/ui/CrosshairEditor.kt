@@ -169,7 +169,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             writing[0] = false
         }
         ModConfig.save()
-        if (!editorFocused) runCatching { focus.requestFocus() }
+        if (hovered && !editorFocused) runCatching { focus.requestFocus() }
     }
 
     fun mutate(block: () -> Unit) {
@@ -206,10 +206,9 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     }
 
     val focusManager = LocalFocusManager.current
-    var canvasFocused by remember { mutableStateOf(false) }
     LaunchedEffect(hovered) {
         if (hovered) runCatching { focus.requestFocus() }
-        else if (canvasFocused) focusManager.clearFocus()
+        else if (editorFocused) focusManager.clearFocus()
     }
 
     Column(
@@ -244,7 +243,6 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .clip(theme.backgroundShape)
                     .border(1.dp, theme.borderColor, theme.backgroundShape)
                     .pointerHoverIcon(PointerIcon.Crosshair)
-                    .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
                     .focusTarget()
                     .pointerInput(state, mirror, pen, tool, thickness) {
