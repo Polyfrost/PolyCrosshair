@@ -100,19 +100,21 @@ object AttackIndicatorRenderer {
             (argb ushr 24 and 0xFF) / 255f,
         )
         *///?}
+        // Crosshair Addons sets the y of these sprites to a screen position, so they need one instead of 0
+        val spriteY = y.roundToInt()
         val pose = graphics.pose()
         pose.pushMatrix()
         //? if >=1.21.6 {
-        pose.translate(x, y)
+        pose.translate(x, y - spriteY * factor)
         pose.scale(factor, factor)
         //?} else {
-        /*pose.translate(x, y, 0f)
+        /*pose.translate(x, y - spriteY * factor, 0f)
         pose.scale(factor, factor, 1f)
         *///?}
         if (full) {
-            sprite(graphics, FULL, 0, 0, 16, 16, blend, argb)
+            sprite(graphics, FULL, 0, spriteY, 16, 16, blend, argb)
         } else {
-            bar(graphics, 0, 0, progress, blend, argb)
+            bar(graphics, 0, spriteY, progress, blend, argb)
         }
         pose.popMatrix()
         //? if <1.21.4 {
