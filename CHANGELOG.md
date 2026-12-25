@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
 - Stopped logging warnings about mods that aren't installed
+- Looking at entities no longer allocates memory every frame on Minecraft 1.8.9
 
 ### Removed
 

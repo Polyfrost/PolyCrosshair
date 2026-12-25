@@ -40,6 +40,11 @@ object TargetClassifier {
     // Official addresses listed on minemen.club/support; all resolve to Minemen's proxies.
     private val MINEMEN_DOMAINS = arrayOf("minemen.club", "mineman.club", "minemenclub.com", "icantjoinlmfao.club")
 
+    //? if <1.21 {
+    /*// values() copies the array on every call
+    private val MOB_CATEGORIES = MobCategory.values()
+    *///?}
+
     private fun isDomain(address: String, end: Int, domain: String): Boolean {
         val start = end - domain.length
         return start >= 0 && address.regionMatches(start, domain, 0, domain.length, ignoreCase = true) &&
@@ -53,7 +58,7 @@ object TargetClassifier {
         val category = target.type.category
         //?} else {
         /*val theirTeam = (target as? LivingEntity)?.team
-        val category = MobCategory.values().firstOrNull { it.type.isInstance(target) }
+        val category = MOB_CATEGORIES.firstOrNull { it.type.isInstance(target) }
         *///?}
         if (myTeam != null && theirTeam != null) {
             if (myTeam != theirTeam) return TargetKind.ENEMY
