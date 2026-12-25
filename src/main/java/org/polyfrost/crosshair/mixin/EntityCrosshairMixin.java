@@ -11,14 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "tomeko.entitycrosshair.config.CrosshairRenderer", remap = false)
 public abstract class EntityCrosshairMixin {
 
-    @Inject(
-        method =
-        //? if >=1.21 {
-        "render"
-        //?} else {
-        /*"drawCrosshair"
-        *///?}
-        , at = @At("HEAD"), cancellable = true)
+    //~ if <1.21 '"render"' -> '"drawCrosshair"'
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
     private void polycrosshair$override(CallbackInfo ci) {
         if (Compat.overriding()) ci.cancel();
     }

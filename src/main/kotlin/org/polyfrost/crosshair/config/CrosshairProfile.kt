@@ -47,6 +47,7 @@ class CrosshairProfile(
         default = enabledDefault,
     )
 
+    // creating the property registers the button; nothing reads it afterwards
     @Suppress("unused")
     private val copyButton: Property<Void>? = copySource?.let { source ->
         root.button(
@@ -88,7 +89,10 @@ class CrosshairProfile(
         title = "Offset X",
         description = "How far right of the crosshair this is drawn, in crosshair pixels.",
         category = category,
-        min = -32f, max = 32f, default = 0f, step = 1f,
+        min = -32f,
+        max = 32f,
+        default = 0f,
+        step = 1f,
     ) else null
 
     val offsetY: Property<Float>? = if (indicator) root.slider(
@@ -96,7 +100,10 @@ class CrosshairProfile(
         title = "Offset Y",
         description = "How far below the crosshair this is drawn, in crosshair pixels.",
         category = category,
-        min = -32f, max = 32f, default = 11f, step = 1f,
+        min = -32f,
+        max = 32f,
+        default = 11f,
+        step = 1f,
     ) else null
 
     private val orbit = if (indicator) root.group(
@@ -113,7 +120,10 @@ class CrosshairProfile(
         title = "Radius",
         description = "How far from the crosshair this circles, in crosshair pixels.",
         category = category,
-        min = 0f, max = 32f, default = 11f, step = 1f,
+        min = 0f,
+        max = 32f,
+        default = 11f,
+        step = 1f,
     )
 
     val attackIndicatorGap: Property<Float>? = if (indicator) root.slider(
@@ -121,7 +131,10 @@ class CrosshairProfile(
         title = "Attack Indicator Gap",
         description = "When this overlaps the vanilla attack indicator, the indicator moves down to sit this far below it.",
         category = category,
-        min = -16f, max = 16f, default = -2f, step = 1f,
+        min = -16f,
+        max = 16f,
+        default = -2f,
+        step = 1f,
     ) else null
 
     val gridSize: Property<Int> = root.dropdown(
@@ -149,13 +162,16 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val outlineEnabled: Property<Boolean> = outline.enableToggle!!
+    val outlineEnabled: Property<Boolean> = checkNotNull(outline.enableToggle)
     val outlineThickness: Property<Float> = outline.slider(
         id = "thickness",
         title = "Outline Thickness",
         description = "How far the outline extends, in crosshair pixels.",
         category = category,
-        min = 0f, max = 1f, default = 0.5f, step = 0.01f,
+        min = 0f,
+        max = 1f,
+        default = 0.5f,
+        step = 0.01f,
     )
     val outlineColor: Property<PolyColor> = outline.color(
         id = "color",
@@ -172,7 +188,7 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = true,
     ) {}
-    val blendingEnabled: Property<Boolean> = blending.enableToggle!!
+    val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendMode: Property<Int> = blending.dropdown(
         id = "mode",
         title = "Blend Mode",
@@ -197,13 +213,16 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val healthEnabled: Property<Boolean> = health.enableToggle!!
+    val healthEnabled: Property<Boolean> = checkNotNull(health.enableToggle)
     val healthThreshold: Property<Float> = health.slider(
         id = "threshold",
         title = "Health Threshold",
         description = "The health at or below which the crosshair changes color. 20 is full health.",
         category = category,
-        min = 1f, max = 20f, default = 6f, step = 1f,
+        min = 1f,
+        max = 20f,
+        default = 6f,
+        step = 1f,
     )
     val healthColor: Property<PolyColor> = health.color(
         id = "color",
@@ -226,7 +245,10 @@ class CrosshairProfile(
         title = "Animation Scale",
         description = "How far the crosshair spreads apart.",
         category = category,
-        min = 1f, max = 10f, default = 3f, step = 0.01f,
+        min = 1f,
+        max = 10f,
+        default = 3f,
+        step = 0.01f,
     )
 
     //? if >=1.21 {
@@ -244,7 +266,10 @@ class CrosshairProfile(
         title = "Animation Scale",
         description = "How far the crosshair spreads apart.",
         category = category,
-        min = 1f, max = 10f, default = 3f, step = 0.01f,
+        min = 1f,
+        max = 10f,
+        default = 3f,
+        step = 0.01f,
     )
     //?}
 
@@ -256,13 +281,16 @@ class CrosshairProfile(
         enableToggle = true,
         enabledByDefault = false,
     ) {}
-    val customScaleEnabled: Property<Boolean> = scale.enableToggle!!
+    val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
         title = "Scale",
         description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
         category = category,
-        min = 0.5f, max = 16f, default = 2f, step = 0.5f,
+        min = 0.5f,
+        max = 16f,
+        default = 2f,
+        step = 0.5f,
     )
     val smoothScale: Property<Boolean> = scale.switch(
         id = "smooth",
@@ -413,18 +441,21 @@ private const val SHARE_PREFIX = "PolyCrosshair2-"
 private const val LEGACY_SHARE_PREFIX = "PolyCrosshair-"
 private const val LUNAR_PREFIX = "LCCH-"
 
+// a star-projected Property cannot take a value, and callers pass one of its own type
 @Suppress("UNCHECKED_CAST")
 private fun Property<*>.setAny(value: Any?) {
     (this as Property<Any?>).set(value)
 }
 
 private fun <T> Property<T>.alias(name: String, accept: (T?) -> Boolean = { true }): Property<T> {
+    // the alias wraps this property, so its type and values are T
     @Suppress("UNCHECKED_CAST")
     val alias = Properties.functional({ get() as T }, { if (accept(it)) set(it) }, name, null, null, type as Class<T>)
     alias.addCallback(Predicate<T> { !accept(it) })
     return alias
 }
 
+// JsonParser.parseString needs Gson 2.8.6, newer than the Gson Minecraft 1.8.9 ships
 @Suppress("DEPRECATION")
 private fun decodeShare(code: String): JsonObject? = runCatching {
     val bytes = Base64.getDecoder().decode(code.trim().removePrefix(LEGACY_SHARE_PREFIX))

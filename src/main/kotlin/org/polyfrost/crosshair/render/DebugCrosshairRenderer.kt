@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 //?} else {
 /*import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.render.Window as GuiGraphicsExtractor
-import net.minecraft.client.render.platform.GlStateManager
+import com.mojang.blaze3d.platform.GlStateManager
 *///?}
 //? if >=1.21.10 {
 import net.minecraft.client.gui.components.debug.DebugScreenEntries
@@ -40,17 +40,17 @@ object DebugCrosshairRenderer {
 
     fun render(graphics: GuiGraphicsExtractor, partialTick: Float) {
         if (!visible()) return
-        //? if >=1.21 {
+        //? if <1.21
+        /*if (mc.options.hideGui) return*/
         val camera = mc.cameraEntity ?: return
+        //? if >=1.21 {
         var yaw = Math.toRadians(camera.getViewYRot(partialTick).toDouble())
         var pitch = Math.toRadians(camera.getViewXRot(partialTick).toDouble())
         val windowWidth = mc.window.width
         val windowHeight = mc.window.height
         //?} else {
-        /*if (mc.options.hideGui) return
-        val camera = mc.camera ?: return
-        var yaw = Math.toRadians((camera.lastYaw + (camera.yaw - camera.lastYaw) * partialTick).toDouble())
-        var pitch = Math.toRadians((camera.lastPitch + (camera.pitch - camera.lastPitch) * partialTick).toDouble())
+        /*var yaw = Math.toRadians((camera.yRotO + (camera.yRot - camera.yRotO) * partialTick).toDouble())
+        var pitch = Math.toRadians((camera.xRotO + (camera.xRot - camera.xRotO) * partialTick).toDouble())
         val windowWidth = mc.width
         val windowHeight = mc.height
         *///?}
@@ -155,6 +155,6 @@ object DebugCrosshairRenderer {
         //?} else if >=1.21 {
         /*mc.debugOverlay.showDebugScreen() && mc.player?.isReducedDebugInfo == false && !mc.options.reducedDebugInfo().get()
         *///?} else {
-        /*mc.options.debugEnabled && mc.player?.hasReducedDebugInfo() == false && !mc.options.reducedDebugInfo
+        /*mc.options.debugEnabled && mc.player?.isReducedDebugInfo == false && !mc.options.reducedDebugInfo
         *///?}
 }

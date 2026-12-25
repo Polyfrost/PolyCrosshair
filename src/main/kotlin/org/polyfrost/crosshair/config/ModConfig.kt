@@ -1,3 +1,4 @@
+// ModToggles is part of OneConfig's experimental UI API
 @file:OptIn(ExperimentalOneConfigUiApi::class)
 
 package org.polyfrost.crosshair.config
@@ -33,7 +34,9 @@ object ModConfig : KtConfig(
     private val root: Tree = makeTree()
 
     val normal = CrosshairProfile(
-        root, "normal", "Normal",
+        root,
+        "normal",
+        "Normal",
         enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair, which Customize Vanilla Crosshair styles. While this is on, this tab's settings (such as Invert Colors) apply instead.",
         enabledDefault = true,
     )
@@ -44,7 +47,9 @@ object ModConfig : KtConfig(
 
     //? if >=1.21 {
     val elytra = CrosshairProfile(
-        root, "elytra", "Elytra",
+        root,
+        "elytra",
+        "Elytra",
         defaultImage = CrosshairPixels.ELYTRA,
         enabledDescription = "Shows this below your crosshair while you're wearing an elytra.",
         enabledDefault = true,
@@ -77,9 +82,11 @@ object ModConfig : KtConfig(
 
         //? if >=1.21 {
         val profiles = listOf(normal, friendly, enemy, elytra)
+
         //?} else {
         /*val profiles = listOf(normal, friendly, enemy)
         *///?}
+        // getProp returns Property<*>, and "enabled" is declared as a Boolean switch
         @Suppress("UNCHECKED_CAST")
         val master = root.getProp("enabled") as Property<Boolean>
         for (profile in profiles) {
