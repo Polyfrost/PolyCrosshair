@@ -55,3 +55,7 @@ PolyCrosshair needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric L
 
 - Report bugs and ask questions on the [Polyfrost Discord](https://discord.gg/polyfrost).
 - Check [Polyfrost Status](https://status.polyfrost.org/) if a Polyfrost service is down.
+
+## License
+
+PolyCrosshair is licensed under the [GNU GPL 3.0 with an exception for linking with Minecraft](LICENSE).
