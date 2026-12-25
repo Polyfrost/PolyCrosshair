@@ -30,8 +30,8 @@ class VanillaCrosshair(root: Tree) {
 
     private val blending = root.group(
         id = "vanilla_blending",
-        title = "Blending",
-        description = "Blends the crosshair with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
+        title = "Vanilla Crosshair Blending",
+        description = "Blends the vanilla crosshair with the background. For a custom crosshair, change Blending on the Normal, Friendly, or Enemy tab.",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = true,
@@ -56,7 +56,7 @@ class VanillaCrosshair(root: Tree) {
     val color: Property<PolyColor> = root.color(
         id = "vanilla_color",
         title = "Color",
-        description = "The crosshair's color while Blending is off.",
+        description = "The vanilla crosshair's color when blending is off.",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )

@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier as ResourceLocation
 //?} else {
 /*import net.minecraft.resources.ResourceLocation
 *///?}
+import org.polyfrost.crosshair.Compat
 import org.polyfrost.crosshair.config.ModConfig
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.platform.ConfigPreview
@@ -52,6 +53,7 @@ object CrosshairPreview : ConfigPreview {
     private fun draw(graphics: GuiGraphicsExtractor, width: Int, height: Int, mouseX: Int, mouseY: Int) {
         val tab = openTab()
         val profile = when (tab) {
+            "General", null -> if (Compat.overriding()) ModConfig.profile(TargetClassifier.current()) else null
             "Normal" -> ModConfig.normal
 
             "Friendly" -> ModConfig.friendly
