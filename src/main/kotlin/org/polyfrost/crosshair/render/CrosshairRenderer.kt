@@ -1,26 +1,23 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
+import net.minecraft.world.item.BowItem
 //? if >=1.21 {
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.CrossbowItem
 import net.minecraft.world.item.Items
 //?} else {
-/*import net.minecraft.client.gui.GuiElement
+/*import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.client.gui.GuiElement
 import net.minecraft.client.render.Window as GuiGraphicsExtractor
-import net.minecraft.client.render.platform.GlStateManager
-import net.minecraft.item.BowItem
 import org.lwjgl.opengl.GL11
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier as ResourceLocation
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation
-*///?} else {
-/*import net.minecraft.resource.Identifier as ResourceLocation
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -47,6 +44,12 @@ object CrosshairRenderer {
     private const val VANILLA_ART = 15
 
     private const val FULL_SWING_PITCH = 30f
+
+    // stands in for a missing coordinate, since a nullable Float would be boxed every frame
+    private const val WINDOW_CENTER = Float.NaN
+
+    // fully transparent, so drawing it would change nothing anyway
+    private const val NO_TINT = 0
 
     //? if >=1.21 {
     private val VANILLA_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair")
@@ -81,11 +84,14 @@ object CrosshairRenderer {
                 if (draw(graphics, profile, vanillaVisible) == null && indicator == null) return true
                 true
             }
+
             ModConfig.vanilla.enabled.get() == true -> {
                 if (!drawVanilla(graphics, vanillaVisible) && indicator == null) return true
                 true
             }
+
             indicator == null -> return false
+
             else -> false
         }
 
@@ -114,16 +120,17 @@ object CrosshairRenderer {
 
     private fun draw(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, vanillaVisible: Boolean): Bounds? {
         if (!visible(profile.showInThirdPerson, profile.visibleInSpectator, vanillaVisible)) return null
-        return drawProfile(graphics, profile, null)
+        return drawProfile(graphics, profile, WINDOW_CENTER, WINDOW_CENTER)
     }
 
-    internal fun drawProfile(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, center: Pair<Float, Float>?): Bounds? {
+    internal fun drawProfile(graphics: GuiGraphicsExtractor, profile: CrosshairProfile, centerX: Float, centerY: Float): Bounds? {
         val cells = profile.grid.cells
         val factor = scaleFactor(profile)
         val texels = ceil(guiScale() * factor).toInt().coerceIn(1, MAX_TEXELS_PER_CELL)
         val texture = CrosshairTextures.get(profile, texels) ?: return null
 
-        val (offsetX, offsetY) = offset(profile)
+        val offsetX = offsetX(profile)
+        val offsetY = offsetY(profile)
         //? if <1.21 {
         /*GlStateManager.enableAlphaTest()
         *///?}
@@ -135,15 +142,15 @@ object CrosshairRenderer {
         val top: Float
         if (smooth) {
             drawn = cells
-            left = centeredX(cells * factor, center?.first) + offsetX.roundToInt() * factor
-            top = centeredY(cells * factor, center?.second) + offsetY.roundToInt() * factor
+            left = centeredX(cells * factor, centerX) + offsetX.roundToInt() * factor
+            top = centeredY(cells * factor, centerY) + offsetY.roundToInt() * factor
         } else {
             drawn = (cells * factor).roundToInt().coerceAtLeast(1)
             val perCell = drawn.toFloat() / cells
             val shiftX = (offsetX * perCell).roundToInt()
             val shiftY = (offsetY * perCell).roundToInt()
-            left = centeredX(drawn.toFloat(), center?.first) + shiftX
-            top = centeredY(drawn.toFloat(), center?.second) + shiftY
+            left = centeredX(drawn.toFloat(), centerX) + shiftX
+            top = centeredY(drawn.toFloat(), centerY) + shiftY
         }
         val spread = spread(profile, factor / scale)
 
@@ -156,8 +163,8 @@ object CrosshairRenderer {
             val tint = if (blend != null) profile.blendingColor.get()?.argb ?: -0x1 else -0x1
             val healthTint = healthTint(profile)
             // An opaque tint replaces the art. Drawing both would add up the opacity of see-through pixels.
-            if (healthTint == null || healthTint ushr 24 != 0xFF) drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
-            if (healthTint != null) drawLayer(graphics, texture.tintMask, drawn, cells, spread, healthTint, blend = null)
+            if (healthTint ushr 24 != 0xFF) drawLayer(graphics, texture.art, drawn, cells, spread, tint, blend)
+            if (healthTint != NO_TINT) drawLayer(graphics, texture.tintMask, drawn, cells, spread, healthTint, blend = null)
         }
 
         return Bounds(floor(left).toInt(), floor(top).toInt(), ceil(drawn * scale).toInt())
@@ -196,28 +203,37 @@ object CrosshairRenderer {
         *///?}
     }
 
-    private fun offset(profile: CrosshairProfile): Pair<Float, Float> {
+    // one function per axis, since returning both would allocate every frame
+    private fun offsetX(profile: CrosshairProfile): Float {
         //? if >=1.21 {
-        if (profile.orbitEnabled?.get() == true) {
-            val pitch = Math.toRadians((-(mc.player?.xRot ?: 0f) * 90f / FULL_SWING_PITCH).coerceIn(-90f, 90f).toDouble())
-            val radius = profile.orbitRadius?.get() ?: 0f
-            return (cos(pitch) * radius).toFloat() to (sin(pitch) * radius).toFloat()
-        }
+        if (profile.orbitEnabled?.get() == true) return (cos(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
         //?}
-        return (profile.offsetX?.get() ?: 0f) to (profile.offsetY?.get() ?: 0f)
+        return profile.offsetX?.get() ?: 0f
     }
+
+    private fun offsetY(profile: CrosshairProfile): Float {
+        //? if >=1.21 {
+        if (profile.orbitEnabled?.get() == true) return (sin(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
+        //?}
+        return profile.offsetY?.get() ?: 0f
+    }
+
+    //? if >=1.21 {
+    private fun orbitAngle(): Double =
+        Math.toRadians((-(mc.player?.xRot ?: 0f) * 90f / FULL_SWING_PITCH).coerceIn(-90f, 90f).toDouble())
+    //?}
 
     private fun drawVanilla(graphics: GuiGraphicsExtractor, vanillaVisible: Boolean): Boolean {
         val options = ModConfig.vanilla
         if (!visible(options.showInThirdPerson, options.visibleInSpectator, vanillaVisible)) return false
-        drawVanillaAt(graphics, null)
+        drawVanillaAt(graphics, WINDOW_CENTER, WINDOW_CENTER)
         return true
     }
 
     internal fun vanillaBlend(): BlendMode? =
         if (ModConfig.vanilla.enabled.get() == true) ModConfig.vanilla.blend else BlendMode.INVERT
 
-    internal fun drawVanillaAt(graphics: GuiGraphicsExtractor, center: Pair<Float, Float>?) {
+    internal fun drawVanillaAt(graphics: GuiGraphicsExtractor, centerX: Float, centerY: Float) {
         val options = ModConfig.vanilla
         val customized = options.enabled.get() == true
         val guiScale = guiScale()
@@ -226,9 +242,9 @@ object CrosshairRenderer {
 
         val left: Float
         val top: Float
-        if (center != null || options.fixCentering.get() == true) {
-            left = centeredX(VANILLA_ART * factor, center?.first)
-            top = centeredY(VANILLA_ART * factor, center?.second)
+        if (!centerX.isNaN() || options.fixCentering.get() == true) {
+            left = centeredX(VANILLA_ART * factor, centerX)
+            top = centeredY(VANILLA_ART * factor, centerY)
         } else {
             //? if >=1.21 {
             val vanillaLeft = (graphics.guiWidth() - VANILLA_ART) / 2
@@ -280,21 +296,21 @@ object CrosshairRenderer {
         *///?}
     }
 
-    private fun centeredX(size: Float, center: Float?): Float =
-        if (center != null) centeredOn(center, size) else
-        //? if >=1.21 {
-        centered(mc.window.width, size)
-        //?} else {
-        /*centered(mc.width, size)
-        *///?}
+    private fun centeredX(size: Float, center: Float): Float =
+        if (!center.isNaN()) centeredOn(center, size) else
+            //? if >=1.21 {
+            centered(mc.window.width, size)
+            //?} else {
+            /*centered(mc.width, size)
+            *///?}
 
-    private fun centeredY(size: Float, center: Float?): Float =
-        if (center != null) centeredOn(center, size) else
-        //? if >=1.21 {
-        centered(mc.window.height, size)
-        //?} else {
-        /*centered(mc.height, size)
-        *///?}
+    private fun centeredY(size: Float, center: Float): Float =
+        if (!center.isNaN()) centeredOn(center, size) else
+            //? if >=1.21 {
+            centered(mc.window.height, size)
+            //?} else {
+            /*centered(mc.height, size)
+            *///?}
 
     private fun centeredOn(center: Float, size: Float): Float {
         val guiScale = guiScale()
@@ -306,6 +322,7 @@ object CrosshairRenderer {
         return (floor((screenPixels - size * guiScale) / 2) / guiScale).toFloat()
     }
 
+    // options is still null while the game starts, even though modern Minecraft marks it non-null
     internal fun firstPerson(): Boolean =
         //? if >=1.21 {
         mc.options?.cameraType?.isFirstPerson ?: true
@@ -329,6 +346,7 @@ object CrosshairRenderer {
     internal fun guiScale(): Double {
         //? if >=1.21 {
         val window = mc.window
+        //~ if <1.21.11 '.guiScale.toDouble(),' -> '.guiScale,'
         return effectiveScale(window.guiScale.toDouble(), window.width, window.height, window.guiScaledWidth, window.guiScaledHeight)
         //?} else {
         /*val window = GuiGraphicsExtractor(mc)
@@ -362,7 +380,7 @@ object CrosshairRenderer {
             val drawing = item is BowItem || item is CrossbowItem
             val ticks = player.ticksUsingItem
             //?} else {
-            /*val drawing = player.itemInUse?.item is BowItem
+            /*val drawing = player.useItem?.item is BowItem
             val ticks = player.remainingItemUseDuration
             *///?}
             if (drawing) {
@@ -381,12 +399,12 @@ object CrosshairRenderer {
         return (spread * factor).roundToInt()
     }
 
-    private fun healthTint(profile: CrosshairProfile): Int? {
-        if (profile.healthEnabled.get() != true) return null
-        val player = mc.player ?: return null
-        val threshold = profile.healthThreshold.get() ?: return null
-        if (player.health > threshold) return null
-        return profile.healthColor.get()?.argb
+    private fun healthTint(profile: CrosshairProfile): Int {
+        if (profile.healthEnabled.get() != true) return NO_TINT
+        val player = mc.player ?: return NO_TINT
+        val threshold = profile.healthThreshold.get() ?: return NO_TINT
+        if (player.health > threshold) return NO_TINT
+        return profile.healthColor.get()?.argb ?: NO_TINT
     }
 
     private fun drawLayer(
@@ -423,6 +441,7 @@ object CrosshairRenderer {
         }
     }
 
+    // flat arguments mirror GuiGraphics.blit and avoid allocating a holder every frame
     @Suppress("LongParameterList")
     internal fun blit(
         graphics: GuiGraphicsExtractor,

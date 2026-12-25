@@ -760,6 +760,7 @@ enum class CrosshairPreset(val label: String, pattern: String) {
             row.forEachIndexed { x, c ->
                 when (c) {
                     '#' -> out[x, y] = -1
+
                     // Rounded up, because 1.8.9 drops pixels at 10% opacity or less.
                     in '1'..'9' -> out[x, y] = (((c - '0') * 255 + 9) / 10 shl 24) or 0xFFFFFF
                 }

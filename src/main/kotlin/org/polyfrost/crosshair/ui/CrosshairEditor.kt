@@ -1,4 +1,5 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+// the editor is built on OneConfig's and design-ui's experimental UI APIs
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package org.polyfrost.crosshair.ui
 
@@ -28,6 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,34 +74,35 @@ import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
 import org.polyfrost.crosshair.config.VectorShape
 import org.polyfrost.oneconfig.api.config.v1.Property
-import org.polyfrost.oneconfig.api.notifications.v1.NotificationType
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ColorPickerPopup
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.MouseGesture
-import org.polyfrost.oneconfig.api.ui.v1.components.Placement
-import org.polyfrost.oneconfig.api.ui.v1.components.Shortcut
-import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutGroup
-import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutInput
-import org.polyfrost.oneconfig.api.ui.v1.components.ShortcutSheetPanel
-import org.polyfrost.oneconfig.api.ui.v1.components.StatusText
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.captureKeybinds
-import org.polyfrost.oneconfig.api.ui.v1.components.colorToHex
-import org.polyfrost.oneconfig.api.ui.v1.components.oneConfigClickable
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberColorPickerModel
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberInteractionSource
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberStatusMessage
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.components.transparencyCheckerboard
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ColorPickerPopup
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.MouseGesture
+import org.polyfrost.design.ui.components.Placement
+import org.polyfrost.design.ui.components.Shortcut
+import org.polyfrost.design.ui.components.ShortcutGroup
+import org.polyfrost.design.ui.components.ShortcutInput
+import org.polyfrost.design.ui.components.ShortcutSheetPanel
+import org.polyfrost.design.ui.components.StatusText
+import org.polyfrost.design.ui.components.StatusTone
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.captureKeybinds
+import org.polyfrost.design.ui.components.colorToHex
+import org.polyfrost.design.ui.components.control
+import org.polyfrost.design.ui.components.rememberColorPickerModel
+import org.polyfrost.design.ui.components.rememberInteractionSource
+import org.polyfrost.design.ui.components.rememberStatusMessage
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.components.transparencyCheckerboard
 import org.polyfrost.oneconfig.api.ui.v1.config.collectAsState
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
+import org.polyfrost.design.ui.theme.PolyTheme
 import java.util.function.Predicate
 import kotlin.math.PI
 import kotlin.math.abs
@@ -116,14 +119,20 @@ private val PRESET_SIZE = 48.dp
 private val PRESET_GAP = 6.dp
 
 @Composable
-fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
-    val theme = OneConfigTheme.current
+internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
+    val theme = PolyTheme.current
 
     var reloads by remember(prop) { mutableIntStateOf(0) }
     val writing = remember(prop) { booleanArrayOf(false) }
     DisposableEffect(prop) {
-        val gridListener = Predicate<Int> { reloads++; false }
-        val imageListener = Predicate<String> { if (!writing[0]) reloads++; false }
+        val gridListener = Predicate<Int> {
+            reloads++
+            false
+        }
+        val imageListener = Predicate<String> {
+            if (!writing[0]) reloads++
+            false
+        }
         profile.gridSize.addCallback(gridListener)
         profile.image.addCallback(imageListener)
         profile.circles.addCallback(imageListener)
@@ -139,12 +148,14 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     var version by remember(state) { mutableIntStateOf(0) }
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
     var tool by remember(prop) { mutableStateOf(Tool.PEN) }
-    var thickness by remember(prop) { mutableStateOf(1f) }
+    var thickness by remember(prop) { mutableFloatStateOf(1f) }
     var draft by remember(state) { mutableStateOf<VectorShape?>(null) }
     var guides by remember(prop) { mutableStateOf(true) }
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
     var helpOpen by remember(prop) { mutableStateOf(false) }
+
+    // LocalClipboard only has suspend functions, and the editor copies and pastes from click handlers
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val shareStatus = rememberStatusMessage(SHARE_STATUS_MILLIS)
@@ -183,8 +194,11 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val focusManager = LocalFocusManager.current
     var canvasFocused by remember { mutableStateOf(false) }
     LaunchedEffect(hovered) {
-        if (hovered) runCatching { focus.requestFocus() }
-        else if (canvasFocused) focusManager.clearFocus()
+        if (hovered) {
+            val _ = runCatching { focus.requestFocus() }
+        } else if (canvasFocused) {
+            focusManager.clearFocus()
+        }
     }
 
     Column(
@@ -202,14 +216,45 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                         if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                         when (event.key) {
                             Key.Delete -> {
-                                mutate { state.snapshot(); state.clear() }
-                                persist(); true
+                                mutate {
+                                    state.snapshot()
+                                    state.clear()
+                                }
+                                persist()
+                                true
                             }
-                            Key.S -> { guides = !guides; true }
-                            Key.Z -> { if (state.undo()) { version++; persist() }; true }
-                            Key.Y -> { if (state.redo()) { version++; persist() }; true }
-                            Key.W -> { mirror = mirror.next(); true }
-                            Key.C -> { tool = tool.next(); true }
+
+                            Key.S -> {
+                                guides = !guides
+                                true
+                            }
+
+                            Key.Z -> {
+                                if (state.undo()) {
+                                    version++
+                                    persist()
+                                }
+                                true
+                            }
+
+                            Key.Y -> {
+                                if (state.redo()) {
+                                    version++
+                                    persist()
+                                }
+                                true
+                            }
+
+                            Key.W -> {
+                                mirror = mirror.next()
+                                true
+                            }
+
+                            Key.C -> {
+                                tool = tool.next()
+                                true
+                            }
+
                             else -> false
                         }
                     }
@@ -252,7 +297,10 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                                 if (erasing) {
                                     val hit = state.circles.list.lastOrNull { it.distanceTo(x, y) <= it.thickness / 2f + 0.5f }
                                     if (hit != null) {
-                                        mutate { state.snapshot(); removeMirrored(state.circles.list, hit, mirror, cells) }
+                                        mutate {
+                                            state.snapshot()
+                                            removeMirrored(state.circles.list, hit, mirror, cells)
+                                        }
                                         persist()
                                     }
                                     do {
@@ -321,7 +369,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                         }
                     }
             ) {
-                val guideColor = OneConfigTheme.accent.copy(alpha = 0.35f)
+                val guideColor = PolyTheme.accent.copy(alpha = 0.35f)
                 val gridColor = theme.borderColor.copy(alpha = 0.25f)
 
                 Canvas(Modifier.size(CANVAS_SIZE).transparencyCheckerboard(CANVAS_SIZE / cells)) {
@@ -362,29 +410,41 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 }
             }
 
-
             Column(Modifier.width(IntrinsicSize.Max).height(CANVAS_SIZE), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EditorButton("Undo", enabled = state.canUndo) { if (state.undo()) { version++; persist() } }
-                EditorButton("Redo", enabled = state.canRedo) { if (state.redo()) { version++; persist() } }
-                EditorButton("Clear") {
-                    mutate { state.snapshot(); state.clear() }
+                EditorButton("Undo", onClick = {
+                    if (state.undo()) {
+                        version++
+                        persist()
+                    }
+                }, enabled = state.canUndo)
+                EditorButton("Redo", onClick = {
+                    if (state.redo()) {
+                        version++
+                        persist()
+                    }
+                }, enabled = state.canRedo)
+                EditorButton("Clear", onClick = {
+                    mutate {
+                        state.snapshot()
+                        state.clear()
+                    }
                     persist()
-                }
-                EditorButton("Reset") { replace(profile.defaultImage) }
+                })
+                EditorButton("Reset", onClick = { replace(profile.defaultImage) })
                 PenColor()
-                EditorButton("Save") {
+                EditorButton("Save", onClick = {
                     val current = favoriteOf(state.pixels, state.circles)
                     if (!state.isEmpty() && current !in favorites) ModConfig.setFavorites(favorites + current)
-                }
+                })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EditorButton("Copy", Modifier.weight(1f)) {
+                    EditorButton("Copy", onClick = {
                         clipboard.setText(AnnotatedString(profile.export()))
-                        shareStatus.show(COPIED, NotificationType.SUCCESS)
-                    }
-                    EditorButton("Paste", Modifier.weight(1f)) {
+                        shareStatus.show(COPIED, StatusTone.Success)
+                    }, Modifier.weight(1f))
+                    EditorButton("Paste", onClick = {
                         val code = clipboard.getText()?.text
-                        if (code != null && profile.import(code)) shareStatus.clear() else shareStatus.show(INVALID, NotificationType.ERROR)
-                    }
+                        if (code != null && profile.import(code)) shareStatus.clear() else shareStatus.show(INVALID, StatusTone.Danger)
+                    }, Modifier.weight(1f))
                 }
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -403,7 +463,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 val perRow = ((maxWidth + FAVORITE_GAP) / (FAVORITE_SIZE + FAVORITE_GAP)).toInt().coerceAtLeast(1)
                 Column(verticalArrangement = Arrangement.spacedBy(FAVORITE_GAP)) {
                     if (favorites.isEmpty()) {
-                        Text("Saved crosshairs show up here.", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+                        Text("Saved crosshairs show up here.", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
                     }
                     favorites.chunked(perRow).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(FAVORITE_GAP)) {
@@ -423,13 +483,13 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Tool", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+            Text("Tool", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
             Tool.entries.forEach { entry ->
                 Chip(entry.label, selected = tool == entry, onClick = { tool = entry })
             }
             if (tool != Tool.PEN) {
                 Spacer(Modifier.width(12.dp))
-                Text("Thickness", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+                Text("Thickness", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
                 SHAPE_THICKNESSES.forEach { value ->
                     val label = if (value % 1f == 0f) value.toInt().toString() else value.toString()
                     Chip(label, selected = thickness == value, onClick = { thickness = value })
@@ -438,14 +498,14 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Mirror", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+            Text("Mirror", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
             MirrorMode.entries.forEach { mode ->
                 Chip(mode.label, selected = mirror == mode, onClick = { mirror = mode })
             }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Presets", modifier = Modifier, color = theme.textColorSecondary, style = OneConfigTheme.typography.body.copy(fontSize = 12.sp))
+            Text("Presets", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val perRow = ((maxWidth + PRESET_GAP) / (PRESET_SIZE + PRESET_GAP)).toInt().coerceAtLeast(1)
                 Column(verticalArrangement = Arrangement.spacedBy(PRESET_GAP)) {
@@ -462,7 +522,7 @@ fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
 
 @Composable
 private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val parts = remember(entry) { splitFavorite(entry) }
     val pixels = remember(entry) { CrosshairPixels.fromBase64(parts.first) } ?: return
     val circles = remember(entry) { CrosshairCircles.decode(parts.second) }
@@ -473,8 +533,8 @@ private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
             .size(FAVORITE_SIZE)
             .clip(theme.backgroundShape)
             .background(theme.componentBackground, theme.backgroundShape)
-            .border(1.dp, if (hovered) OneConfigTheme.accent else theme.borderColor, theme.backgroundShape)
-            .oneConfigClickable("Load crosshair", onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
+            .border(1.dp, if (hovered) PolyTheme.accent else theme.borderColor, theme.backgroundShape)
+            .control("Load crosshair", onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
     ) {
         Canvas(Modifier.fillMaxSize().padding(14.dp)) {
             drawPixels(pixels)
@@ -493,7 +553,7 @@ private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
 
 @Composable
 private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val pixels = remember(preset, cells) { preset.pixels(cells) }
     val interaction = rememberInteractionSource()
     val hovered by interaction.collectIsHoveredAsState()
@@ -502,8 +562,8 @@ private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
             .size(PRESET_SIZE)
             .clip(theme.backgroundShape)
             .background(theme.componentBackground, theme.backgroundShape)
-            .border(1.dp, if (hovered) OneConfigTheme.accent else theme.borderColor, theme.backgroundShape)
-            .oneConfigClickable(preset.label, onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
+            .border(1.dp, if (hovered) PolyTheme.accent else theme.borderColor, theme.backgroundShape)
+            .control(preset.label, onLoad, shape = theme.backgroundShape, indication = false, interactionSource = interaction)
     ) {
         Canvas(Modifier.fillMaxSize().padding(4.dp)) { drawPixels(pixels) }
     }
@@ -582,7 +642,7 @@ private fun DrawScope.drawShapes(shapes: List<VectorShape>, cell: Float) {
 // OneConfig's ColorOption wraps its content and takes no modifier, so this rebuilds it at full width around the same picker popup.
 @Composable
 private fun PenColor() {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val color = Color(ModConfig.penColor.collectAsState().value ?: -0x1)
     val model = rememberColorPickerModel(color, hasAlpha = true)
     var expanded by remember { mutableStateOf(false) }
@@ -591,7 +651,7 @@ private fun PenColor() {
         Row(
             Modifier
                 .fillMaxWidth()
-                .oneConfigClickable("Pen color", { expanded = !expanded }, shape = theme.shapes.field, indication = false)
+                .control("Pen color", { expanded = !expanded }, shape = theme.shapes.field, indication = false)
                 .themedSurface(SurfaceKind.Field, shape = theme.shapes.field)
                 .background(color, theme.shapes.field)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -599,7 +659,7 @@ private fun PenColor() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon("paintbrush", null, modifier = Modifier.size(14.dp), tint = content)
-            Text("#${colorToHex(color)}", modifier = Modifier, color = content, style = OneConfigTheme.typography.body.copy(fontSize = 13.sp))
+            Text("#${colorToHex(color)}", modifier = Modifier, color = content, style = PolyTheme.typography.body.copy(fontSize = 13.sp))
         }
         if (expanded) {
             ColorPickerPopup(
@@ -613,7 +673,7 @@ private fun PenColor() {
 }
 
 @Composable
-private fun EditorButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+private fun EditorButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     TextButton(
         text,
         onClick,

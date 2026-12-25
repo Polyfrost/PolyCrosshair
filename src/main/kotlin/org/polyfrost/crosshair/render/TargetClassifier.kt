@@ -1,20 +1,15 @@
 package org.polyfrost.crosshair.render
 
 import net.minecraft.client.Minecraft
-//? if >=1.21 {
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.entity.monster.Enemy
 import net.minecraft.world.entity.player.Player
+//? if >=1.21 {
 import net.minecraft.world.phys.EntityHitResult
 //?} else {
-/*import net.minecraft.entity.Entity
-import net.minecraft.entity.living.LivingEntity
-import net.minecraft.entity.living.mob.MobCategory
-import net.minecraft.entity.living.mob.MobEntity as Mob
-import net.minecraft.entity.living.mob.monster.Monster as Enemy
-import net.minecraft.entity.living.player.PlayerEntity as Player
+/*import net.minecraft.world.entity.LivingEntity
 *///?}
 import org.polyfrost.crosshair.config.TargetKind
 
@@ -26,7 +21,7 @@ object TargetClassifier {
         //? if >=1.21 {
         val target = (mc.hitResult as? EntityHitResult)?.entity ?: return TargetKind.NORMAL
         //?} else {
-        /*val target = mc.crosshairTarget?.entity ?: return TargetKind.NORMAL
+        /*val target = mc.hitResult?.entity ?: return TargetKind.NORMAL
         *///?}
         if (target === self || target.isInvisibleTo(self)) return TargetKind.NORMAL
         return classify(self, target)
@@ -35,11 +30,7 @@ object TargetClassifier {
     // Minemen puts every player, duel opponents included, on shared rank teams used for tab sorting,
     // so a shared team there does not mean an ally.
     private fun teamsAreRanks(): Boolean {
-        //? if >=1.21 {
         val address = Minecraft.getInstance().currentServer?.ip ?: return false
-        //?} else {
-        /*val address = Minecraft.getInstance().currentServerEntry?.ip ?: return false
-        *///?}
         var end = address.indexOf(':')
         if (end < 0) end = address.length
         if (end > 0 && address[end - 1] == '.') end--
@@ -56,13 +47,12 @@ object TargetClassifier {
     }
 
     private fun classify(self: Player, target: Entity): TargetKind {
-        //? if >=1.21 {
         val myTeam = self.team
+        //? if >=1.21 {
         val theirTeam = target.team
         val category = target.type.category
         //?} else {
-        /*val myTeam = self.scoreboardTeam
-        val theirTeam = (target as? LivingEntity)?.scoreboardTeam
+        /*val theirTeam = (target as? LivingEntity)?.team
         val category = MobCategory.values().firstOrNull { it.type.isInstance(target) }
         *///?}
         if (myTeam != null && theirTeam != null) {
@@ -72,6 +62,7 @@ object TargetClassifier {
 
         return when (category) {
             MobCategory.MONSTER -> TargetKind.ENEMY
+
             MobCategory.CREATURE,
             MobCategory.WATER_CREATURE,
             //? if >=1.21
