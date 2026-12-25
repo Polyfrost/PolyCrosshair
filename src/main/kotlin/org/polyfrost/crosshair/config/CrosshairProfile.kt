@@ -79,7 +79,7 @@ class CrosshairProfile(
     val replaceNormal: Property<Boolean>? = if (indicator) root.switch(
         id = "${key}_replace",
         title = "Replace Normal Crosshair",
-        description = "Shows only this crosshair, in the center of the screen, instead of drawing it below the Normal one.",
+        description = "Shows only this crosshair, in the center of the screen, while you wear an elytra. The Normal, Friendly and Enemy crosshairs are hidden.",
         category = category,
         default = false,
     ) else null
