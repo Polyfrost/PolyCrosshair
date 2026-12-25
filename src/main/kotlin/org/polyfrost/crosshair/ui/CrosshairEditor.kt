@@ -468,7 +468,9 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     val current = favoriteOf(state.pixels, state.circles)
                     when {
                         state.isEmpty() -> shareStatus.show(EMPTY, StatusTone.Danger)
+
                         current in favorites -> shareStatus.show(ALREADY_SAVED, StatusTone.Info)
+
                         else -> {
                             ModConfig.setFavorites(favorites + current)
                             shareStatus.show(SAVED, StatusTone.Success)
@@ -539,18 +541,10 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                         persist()
                     }
                 }
-                ShapeSlider("Width", shape.width, 0..max, Modifier.weight(1f), onDone = done) {
-                    generate(shape.copy(width = it), commit = false)
-                }
-                ShapeSlider("Height", shape.height, 0..max, Modifier.weight(1f), shape.type.usesHeight, done) {
-                    generate(shape.copy(height = it), commit = false)
-                }
-                ShapeSlider("Gap", shape.gap, 0..max, Modifier.weight(1f), shape.type.usesGap, done) {
-                    generate(shape.copy(gap = it), commit = false)
-                }
-                ShapeSlider("Thickness", shape.thickness, 1..(max / 2).coerceAtLeast(1), Modifier.weight(1f), onDone = done) {
-                    generate(shape.copy(thickness = it), commit = false)
-                }
+                ShapeSlider("Width", shape.width, 0..max, { generate(shape.copy(width = it), commit = false) }, done, Modifier.weight(1f))
+                ShapeSlider("Height", shape.height, 0..max, { generate(shape.copy(height = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesHeight)
+                ShapeSlider("Gap", shape.gap, 0..max, { generate(shape.copy(gap = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesGap)
+                ShapeSlider("Thickness", shape.thickness, 1..(max / 2).coerceAtLeast(1), { generate(shape.copy(thickness = it), commit = false) }, done, Modifier.weight(1f))
             }
         }
 
@@ -642,7 +636,7 @@ private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
 }
 
 @Composable
-private fun ShapeSlider(label: String, value: Int, range: IntRange, modifier: Modifier, enabled: Boolean = true, onDone: () -> Unit, onChange: (Int) -> Unit) {
+private fun ShapeSlider(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Slider(
         value.toFloat(),
         {
