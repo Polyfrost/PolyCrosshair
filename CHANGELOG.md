@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a generator that draws crosshairs from sliders
+- Added an option for the elytra crosshair to replace the normal one
+
 ### Changed
 
+- Raised the custom scale limit from 6 to 16
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
 - Stopped logging warnings about mods that aren't installed
 
@@ -18,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the editor shortcuts only working while the canvas had focus
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
 
 ## [2.1.1] - 2026-12-24

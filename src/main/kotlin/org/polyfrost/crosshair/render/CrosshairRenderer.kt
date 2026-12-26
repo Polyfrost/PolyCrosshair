@@ -70,13 +70,16 @@ object CrosshairRenderer {
         val profile = if (ModConfig.enabled) {
             //? if >=1.21 {
             val elytra = ModConfig.elytra
-            if (elytra.enabled.get() == true && !Compat.addonsElytra && mc.player?.getItemBySlot(EquipmentSlot.CHEST)?.`is`(Items.ELYTRA) == true) {
+            val worn = elytra.enabled.get() == true && !Compat.addonsElytra && mc.player?.getItemBySlot(EquipmentSlot.CHEST)?.`is`(Items.ELYTRA) == true
+            val replacesNormal = worn && elytra.replaceNormal?.get() == true
+            if (worn && !replacesNormal) {
                 indicator = draw(graphics, elytra, vanillaVisible)
                 indicatorGap = elytra.attackIndicatorGap?.get()?.roundToInt() ?: 0
                 indicatorGuiWidth = graphics.guiWidth()
             }
-            //?}
-            ModConfig.profile(TargetClassifier.current())
+            if (replacesNormal) elytra else ModConfig.profile(TargetClassifier.current())
+            //?} else
+            //ModConfig.profile(TargetClassifier.current())
         } else null
 
         val replaced = when {
@@ -206,6 +209,7 @@ object CrosshairRenderer {
     // one function per axis, since returning both would allocate every frame
     private fun offsetX(profile: CrosshairProfile): Float {
         //? if >=1.21 {
+        if (profile.replaceNormal?.get() == true) return 0f
         if (profile.orbitEnabled?.get() == true) return (cos(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
         //?}
         return profile.offsetX?.get() ?: 0f
@@ -213,6 +217,7 @@ object CrosshairRenderer {
 
     private fun offsetY(profile: CrosshairProfile): Float {
         //? if >=1.21 {
+        if (profile.replaceNormal?.get() == true) return 0f
         if (profile.orbitEnabled?.get() == true) return (sin(orbitAngle()) * (profile.orbitRadius?.get() ?: 0f)).toFloat()
         //?}
         return profile.offsetY?.get() ?: 0f
