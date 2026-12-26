@@ -171,8 +171,10 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val hovered by interaction.collectIsHoveredAsState()
     val focus = remember(prop) { FocusRequester() }
     var editorFocused by remember { mutableStateOf(false) }
+    var canvasFocused by remember { mutableStateOf(false) }
 
     fun persist() {
+        shaping[0] = false
         writing[0] = true
         try {
             profile.write(state.pixels, state.circles)
@@ -209,20 +211,17 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             shaping[0] = true
         }
         mutate {
-            state.pixels.copyFrom(next.render(cells, pen))
+            state.pixels.copyFrom(next.fit(cells).render(cells, pen))
             state.circles.list.clear()
         }
-        if (commit) {
-            shaping[0] = false
-            persist()
-        }
+        if (commit) persist()
     }
 
     val focusManager = LocalFocusManager.current
     LaunchedEffect(hovered) {
         if (hovered) {
             val _ = runCatching { focus.requestFocus() }
-        } else if (editorFocused) {
+        } else if (canvasFocused) {
             focusManager.clearFocus()
         }
     }
@@ -291,6 +290,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .clip(theme.backgroundShape)
                     .border(1.dp, theme.borderColor, theme.backgroundShape)
                     .pointerHoverIcon(PointerIcon.Crosshair)
+                    .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
                     .focusTarget()
                     .pointerInput(state, mirror, pen, tool, thickness) {
@@ -527,24 +527,19 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Generator", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
                 ShapeType.entries.forEach { type ->
-                    Chip(type.label, selected = shape.type == type, onClick = { generate(shape.copy(type = type), commit = true) })
+                    Chip(type.label, selected = shape.type == type, onClick = { generate(rawShape.copy(type = type), commit = true) })
                 }
                 Spacer(Modifier.width(12.dp))
                 Text("Center dot", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
-                Switch(shape.centerDot, { generate(shape.copy(centerDot = it), commit = true) }, label = "Center dot")
+                Switch(shape.centerDot, { generate(rawShape.copy(centerDot = it), commit = true) }, label = "Center dot")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val max = cells / 2
-                val done = {
-                    if (shaping[0]) {
-                        shaping[0] = false
-                        persist()
-                    }
-                }
-                ShapeSlider("Width", shape.width, 0..max, { generate(shape.copy(width = it), commit = false) }, done, Modifier.weight(1f))
-                ShapeSlider("Height", shape.height, 0..max, { generate(shape.copy(height = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesHeight)
-                ShapeSlider("Gap", shape.gap, 0..max, { generate(shape.copy(gap = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesGap)
-                ShapeSlider("Thickness", shape.thickness, 1..(max / 2).coerceAtLeast(1), { generate(shape.copy(thickness = it), commit = false) }, done, Modifier.weight(1f))
+                val reach = shape.reach(cells)
+                val done = { if (shaping[0]) persist() }
+                ShapeSlider("Width", shape.width, 0..reach, { generate(rawShape.copy(width = it), commit = false) }, done, Modifier.weight(1f))
+                ShapeSlider("Height", shape.height, 0..reach, { generate(rawShape.copy(height = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesHeight)
+                ShapeSlider("Gap", shape.gap, 0..shape.maxGap(cells), { generate(rawShape.copy(gap = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesGap)
+                ShapeSlider("Thickness", shape.thickness, 1..shape.maxThickness(cells), { generate(rawShape.copy(thickness = it), commit = false) }, done, Modifier.weight(1f), shape.type != ShapeType.DOT || shape.centerDot)
             }
         }
 

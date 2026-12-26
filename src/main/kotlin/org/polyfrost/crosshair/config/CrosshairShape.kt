@@ -22,8 +22,20 @@ data class CrosshairShape(
     val centerDot: Boolean = false,
 ) {
     fun fit(cells: Int): CrosshairShape {
-        val max = cells / 2
-        return copy(width = width.coerceAtMost(max), height = height.coerceAtMost(max), gap = gap.coerceAtMost(max), thickness = thickness.coerceAtMost((max / 2).coerceAtLeast(1)))
+        val reach = reach(cells)
+        return copy(width = width.coerceAtMost(reach), height = height.coerceAtMost(reach), gap = gap.coerceAtMost(maxGap(cells)), thickness = thickness.coerceAtMost(maxThickness(cells)))
+    }
+
+    fun maxThickness(cells: Int): Int = (cells / 4).coerceAtLeast(1)
+
+    fun maxGap(cells: Int): Int {
+        val sideways = if (type == ShapeType.X) thickness.coerceAtMost(maxThickness(cells)) / 2 else 0
+        return cells / 2 - sideways - 1
+    }
+
+    fun reach(cells: Int): Int {
+        val maxGap = maxGap(cells)
+        return maxGap + 1 - if (type.usesGap) gap.coerceAtMost(maxGap) else 0
     }
 
     fun render(cells: Int, color: Int): CrosshairPixels {
