@@ -76,6 +76,7 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
     fun isEmpty(): Boolean = pixels.isEmpty() && circles.isEmpty()
 
     fun paint(x: Int, y: Int, color: Int, mirror: MirrorMode) {
+        generated = false
         val last = pixels.size - 1
         pixels[x, y] = color
         when (mirror) {
