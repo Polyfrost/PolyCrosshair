@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
 - Stopped logging warnings about mods that aren't installed
+- Looking at entities allocates less memory on Minecraft 1.8.9
 
 ### Removed
 
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the game getting stuck on the loading screen and turning off resource packs with VulkanMod on 1.21.1
+- The customized attack indicator no longer disappears while Crosshair Addons shows an icon below the crosshair
 
 ## [2.1.1] - 2026-12-24
 

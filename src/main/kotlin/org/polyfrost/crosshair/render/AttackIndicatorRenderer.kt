@@ -55,7 +55,7 @@ object AttackIndicatorRenderer {
         val factor = scaleFactor()
         val size = (16 * factor).roundToInt().coerceAtLeast(1)
         val x = graphics.guiWidth() / 2 - size / 2 + (ModConfig.attackIndicator.offsetX.get() ?: 0f).roundToInt()
-        val baseY = graphics.guiHeight() / 2 - 7 + 16 + (ModConfig.attackIndicator.offsetY.get() ?: 0f).roundToInt()
+        val baseY = vanillaY(graphics) + (ModConfig.attackIndicator.offsetY.get() ?: 0f).roundToInt()
         val y = CrosshairRenderer.attackIndicatorY(baseY, x, size)
 
         val progress = customProgress(player)
@@ -100,19 +100,21 @@ object AttackIndicatorRenderer {
             (argb ushr 24 and 0xFF) / 255f,
         )
         *///?}
+        // Crosshair Addons replaces vanilla's y of these sprites with its own, so only the difference may move them
+        val spriteY = vanillaY(graphics)
         val pose = graphics.pose()
         pose.pushMatrix()
         //? if >=1.21.6 {
-        pose.translate(x, y)
+        pose.translate(x, y - spriteY * factor)
         pose.scale(factor, factor)
         //?} else {
-        /*pose.translate(x, y, 0f)
+        /*pose.translate(x, y - spriteY * factor, 0f)
         pose.scale(factor, factor, 1f)
         *///?}
         if (full) {
-            sprite(graphics, FULL, 0, 0, 16, 16, blend, argb)
+            sprite(graphics, FULL, 0, spriteY, 16, 16, blend, argb)
         } else {
-            bar(graphics, 0, 0, progress, blend, argb)
+            bar(graphics, 0, spriteY, progress, blend, argb)
         }
         pose.popMatrix()
         //? if <1.21.4 {
@@ -121,6 +123,8 @@ object AttackIndicatorRenderer {
         RenderSystem.disableBlend()
         *///?}
     }
+
+    private fun vanillaY(graphics: GuiGraphicsExtractor): Int = graphics.guiHeight() / 2 - 7 + 16
 
     private fun scaleFactor(): Float = with(ModConfig.attackIndicator) {
         if (customScaleEnabled.get() != true) return 1f
