@@ -14,24 +14,24 @@ class VanillaCrosshair(root: Tree) {
 
     val enabled: Property<Boolean> = root.switch(
         id = "vanilla_enabled",
-        title = "Customize Vanilla Crosshair",
-        description = "Applies these settings to the vanilla crosshair. Only used while Enabled or Use Normal Crosshair is off; otherwise your custom crosshair's settings apply.",
+        title = "polycrosshair.config.vanilla.enabled",
+        description = "polycrosshair.config.vanilla.enabled.description",
         category = CATEGORY,
         default = false,
     )
 
     val fixCentering: Property<Boolean> = root.switch(
         id = "vanilla_centered",
-        title = "Fix Centering",
-        description = "Centers the crosshair on the screen's exact middle pixel. Vanilla can sit half a pixel off depending on window size and GUI scale.",
+        title = "polycrosshair.config.vanilla.fix-centering",
+        description = "polycrosshair.config.vanilla.fix-centering.description",
         category = CATEGORY,
         default = true,
     )
 
     private val blending = root.group(
         id = "vanilla_blending",
-        title = "Blending",
-        description = "Blends the crosshair with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
+        title = "polycrosshair.config.vanilla.blending",
+        description = "polycrosshair.config.vanilla.blending.description",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = true,
@@ -39,7 +39,7 @@ class VanillaCrosshair(root: Tree) {
     val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendMode: Property<Int> = blending.dropdown(
         id = "mode",
-        title = "Blend Mode",
+        title = "polycrosshair.config.vanilla.blend-mode",
         description = BLEND_MODE_DESCRIPTION,
         category = CATEGORY,
         options = BlendMode.LABELS,
@@ -48,23 +48,23 @@ class VanillaCrosshair(root: Tree) {
     val blend: BlendMode? get() = BlendMode.active(blendingEnabled, blendMode)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
-        title = "Blending Color",
+        title = "polycrosshair.config.vanilla.blending-color",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
 
     val color: Property<PolyColor> = root.color(
         id = "vanilla_color",
-        title = "Color",
-        description = "The crosshair's color while Blending is off.",
+        title = "polycrosshair.config.vanilla.color",
+        description = "polycrosshair.config.vanilla.color.description",
         category = CATEGORY,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
 
     private val scale = root.group(
         id = "vanilla_scale",
-        title = "Use Custom Scale",
-        description = "Draws the crosshair at the scale you pick here, whatever the game's GUI scale is.",
+        title = "polycrosshair.config.vanilla.scale",
+        description = "polycrosshair.config.vanilla.scale.description",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = false,
@@ -72,8 +72,8 @@ class VanillaCrosshair(root: Tree) {
     val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
-        title = "Scale",
-        description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
+        title = "polycrosshair.config.vanilla.custom-scale",
+        description = "polycrosshair.config.vanilla.custom-scale.description",
         category = CATEGORY,
         min = 0.5f,
         max = 6f,
@@ -83,8 +83,8 @@ class VanillaCrosshair(root: Tree) {
 
     val showInThirdPerson: Property<Boolean> = root.switch(
         id = "vanilla_third_person",
-        title = "Show in Third Person",
-        description = "Shows the crosshair in third person too.",
+        title = "polycrosshair.config.vanilla.show-in-third-person",
+        description = "polycrosshair.config.vanilla.show-in-third-person.description",
         category = CATEGORY,
         //? if >=1.21 {
         default = false,
@@ -95,11 +95,11 @@ class VanillaCrosshair(root: Tree) {
 
     val visibleInSpectator: Property<Boolean> = root.switch(
         id = "vanilla_spectator",
-        title = "Always Visible in Spectator",
-        description = "Shows the crosshair the whole time you're spectating. Vanilla only shows it when you look at something you can interact with.",
+        title = "polycrosshair.config.vanilla.visible-in-spectator",
+        description = "polycrosshair.config.vanilla.visible-in-spectator.description",
         category = CATEGORY,
         default = false,
     )
 }
 
-private const val CATEGORY = "General"
+private const val CATEGORY = "polycrosshair.config.category.general"

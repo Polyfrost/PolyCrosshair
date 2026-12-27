@@ -14,16 +14,16 @@ class DebugCrosshair(root: Tree) {
 
     val enabled: Property<Boolean> = root.switch(
         id = "debug_crosshair_enabled",
-        title = "Customize Debug Crosshair",
-        description = "Replaces the vanilla debug crosshair, the axis cross shown on the debug screen, with this one.",
+        title = "polycrosshair.config.debug.enabled",
+        description = "polycrosshair.config.debug.enabled.description",
         category = CATEGORY,
         default = false,
     )
 
     val displayMode: Property<Int> = root.dropdown(
         id = "debug_crosshair_display_mode",
-        title = "Display Mode",
-        description = "When to show the debug crosshair. Overlay shows it with the debug screen, Always shows it the whole time.",
+        title = "polycrosshair.config.debug.display-mode",
+        description = "polycrosshair.config.debug.display-mode.description",
         category = CATEGORY,
         options = DebugDisplayMode.LABELS.asList(),
         default = DebugDisplayMode.OVERLAY.ordinal,
@@ -31,32 +31,32 @@ class DebugCrosshair(root: Tree) {
 
     val hideCrosshair: Property<Boolean> = root.switch(
         id = "debug_crosshair_hide_crosshair",
-        title = "Hide Crosshair",
-        description = "Hides the normal crosshair when the debug crosshair is visible.",
+        title = "polycrosshair.config.debug.hide-crosshair",
+        description = "polycrosshair.config.debug.hide-crosshair.description",
         category = CATEGORY,
         default = true,
     )
 
     val showInThirdPerson: Property<Boolean> = root.switch(
         id = "debug_crosshair_third_person",
-        title = "Show in Third Person",
-        description = "Shows the debug crosshair in third person too.",
+        title = "polycrosshair.config.debug.show-in-third-person",
+        description = "polycrosshair.config.debug.show-in-third-person.description",
         category = CATEGORY,
         default = false,
     )
 
     val perspective: Property<Boolean> = root.switch(
         id = "debug_crosshair_perspective",
-        title = "3D Perspective",
-        description = "Draws the axes like vanilla: they grow with your GUI scale and window height, and axes pointing at you look longer. Turn this off to measure Length in screen pixels.",
+        title = "polycrosshair.config.debug.perspective",
+        description = "polycrosshair.config.debug.perspective.description",
         category = CATEGORY,
         default = true,
     )
 
     val axisWidth: Property<Float> = root.slider(
         id = "debug_crosshair_axis_width",
-        title = "Axis Width",
-        description = "How thick each axis is, in screen pixels.",
+        title = "polycrosshair.config.debug.axis-width",
+        description = "polycrosshair.config.debug.axis-width.description",
         category = CATEGORY,
         min = 1f,
         max = 10f,
@@ -66,8 +66,8 @@ class DebugCrosshair(root: Tree) {
 
     val outlineWidth: Property<Float> = root.slider(
         id = "debug_crosshair_outline_width",
-        title = "Axis Outline Width",
-        description = "How thick each axis outline is, in screen pixels.",
+        title = "polycrosshair.config.debug.outline-width",
+        description = "polycrosshair.config.debug.outline-width.description",
         category = CATEGORY,
         min = 1f,
         max = 20f,
@@ -75,19 +75,19 @@ class DebugCrosshair(root: Tree) {
         step = 1f,
     )
 
-    val xAxis = DebugAxis(root, "x", "X", PolyColor.rgba(255, 0, 0, 255))
+    val xAxis = DebugAxis(root, "x", PolyColor.rgba(255, 0, 0, 255))
 
-    val yAxis = DebugAxis(root, "y", "Y", PolyColor.rgba(0, 255, 0, 255))
+    val yAxis = DebugAxis(root, "y", PolyColor.rgba(0, 255, 0, 255))
 
-    val zAxis = DebugAxis(root, "z", "Z", PolyColor.rgba(127, 127, 255, 255))
+    val zAxis = DebugAxis(root, "z", PolyColor.rgba(127, 127, 255, 255))
 }
 
-class DebugAxis(root: Tree, key: String, name: String, defaultColor: PolyColor) {
+class DebugAxis(root: Tree, key: String, defaultColor: PolyColor) {
 
     private val axis = root.group(
         id = "debug_crosshair_$key",
-        title = "$name Axis",
-        description = "Shows the $name axis.",
+        title = "polycrosshair.config.debug.axis.$key",
+        description = "polycrosshair.config.debug.axis.$key.description",
         category = CATEGORY,
         enableToggle = true,
         enabledByDefault = true,
@@ -95,8 +95,8 @@ class DebugAxis(root: Tree, key: String, name: String, defaultColor: PolyColor) 
     val enabled: Property<Boolean> = checkNotNull(axis.enableToggle)
     val length: Property<Float> = axis.slider(
         id = "length",
-        title = "Length",
-        description = "How long this axis is. With 3D Perspective on, 10 matches vanilla. With it off, this is in screen pixels.",
+        title = "polycrosshair.config.debug.length",
+        description = "polycrosshair.config.debug.length.description",
         category = CATEGORY,
         min = 1f,
         max = 50f,
@@ -105,22 +105,22 @@ class DebugAxis(root: Tree, key: String, name: String, defaultColor: PolyColor) 
     )
     val color: Property<PolyColor> = axis.color(
         id = "color",
-        title = "Color",
+        title = "polycrosshair.config.debug.color",
         category = CATEGORY,
         default = defaultColor,
     )
     val outline: Property<Boolean> = axis.switch(
         id = "outline",
-        title = "Outline",
+        title = "polycrosshair.config.debug.outline",
         category = CATEGORY,
         default = true,
     )
     val outlineColor: Property<PolyColor> = axis.color(
         id = "outline_color",
-        title = "Outline Color",
+        title = "polycrosshair.config.debug.outline-color",
         category = CATEGORY,
         default = PolyColor.rgba(0, 0, 0, 255),
     )
 }
 
-private const val CATEGORY = "Debug Crosshair"
+private const val CATEGORY = "polycrosshair.config.category.debug-crosshair"
