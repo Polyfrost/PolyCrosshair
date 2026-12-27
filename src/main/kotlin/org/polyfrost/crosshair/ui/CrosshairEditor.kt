@@ -74,6 +74,7 @@ import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
 import org.polyfrost.crosshair.config.VectorShape
 import org.polyfrost.oneconfig.api.config.v1.Property
+import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.design.ui.ExperimentalDesignUiApi
 import org.polyfrost.design.ui.components.Chip
@@ -500,7 +501,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Mirror", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
             MirrorMode.entries.forEach { mode ->
-                Chip(mode.label, selected = mirror == mode, onClick = { mirror = mode })
+                Chip(Platform.i18n().translateString(mode.label), selected = mirror == mode, onClick = { mirror = mode })
             }
         }
 
