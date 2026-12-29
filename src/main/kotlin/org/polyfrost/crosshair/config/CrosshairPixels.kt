@@ -164,10 +164,11 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
             val bytes = Base64.getDecoder().decode(base64)
             //? if >=1.21 {
             // starting ImageIO would stall the render thread for tens of milliseconds
-            NativeImage.read(BufferUtils.createByteBuffer(bytes.size).put(bytes).flip()).use { fromSquare(it.width, it.height, it.makePixelArray()) }
+            NativeImage.read(BufferUtils.createByteBuffer(bytes.size).put(bytes).flip()).use {
+                if (it.width == it.height) CrosshairPixels(it.width, it.makePixelArray()) else null
+            }
             //?} else {
-            /*ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(bytes)))
-                ?.let { fromSquare(it.width, it.height, it.getRGB(0, 0, it.width, it.height, null, 0, it.width)) }
+            /*ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(bytes)))?.let(::fromImage)
             *///?}
         } catch (_: Exception) {
             null
@@ -187,8 +188,14 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
             out
         }.getOrNull()
 
-        private fun fromSquare(width: Int, height: Int, argb: IntArray): CrosshairPixels? =
-            if (width == height) CrosshairPixels(width, argb) else null
+        //? if <1.21 {
+        /*fun fromImage(img: BufferedImage): CrosshairPixels? {
+            if (img.width <= 0 || img.width != img.height) return null
+            val out = CrosshairPixels(img.width)
+            img.getRGB(0, 0, img.width, img.height, out.argb, 0, img.width)
+            return out
+        }
+        *///?}
 
         fun load(base64: String, size: Int, stretch: Boolean = false): CrosshairPixels {
             val parsed = fromBase64(base64) ?: return CrosshairPixels(size)
