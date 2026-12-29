@@ -1,13 +1,19 @@
 package org.polyfrost.crosshair.config
 
+//? if >=1.21
+import com.mojang.blaze3d.platform.NativeImage
 import java.awt.image.BufferedImage
-import java.io.ByteArrayInputStream
+//? if <1.21
+//import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.zip.InflaterInputStream
 import javax.imageio.ImageIO
-import javax.imageio.stream.MemoryCacheImageInputStream
+//? if <1.21
+//import javax.imageio.stream.MemoryCacheImageInputStream
 import javax.imageio.stream.MemoryCacheImageOutputStream
+//? if >=1.21
+import org.lwjgl.BufferUtils
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -152,9 +158,17 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
     }
 
     companion object {
+        // makePixelArray is the only ARGB getter that 1.21.1 and newer versions share
+        @Suppress("DEPRECATION")
         fun fromBase64(base64: String): CrosshairPixels? = try {
             val bytes = Base64.getDecoder().decode(base64)
-            ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(bytes)))?.let(::fromImage)
+            //? if >=1.21 {
+            // starting ImageIO would stall the render thread for tens of milliseconds
+            NativeImage.read(BufferUtils.createByteBuffer(bytes.size).put(bytes).flip()).use { fromSquare(it.width, it.height, it.makePixelArray()) }
+            //?} else {
+            /*ImageIO.read(MemoryCacheImageInputStream(ByteArrayInputStream(bytes)))
+                ?.let { fromSquare(it.width, it.height, it.getRGB(0, 0, it.width, it.height, null, 0, it.width)) }
+            *///?}
         } catch (_: Exception) {
             null
         }
@@ -173,12 +187,8 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
             out
         }.getOrNull()
 
-        fun fromImage(img: BufferedImage): CrosshairPixels? {
-            if (img.width <= 0 || img.width != img.height) return null
-            val out = CrosshairPixels(img.width)
-            img.getRGB(0, 0, img.width, img.height, out.argb, 0, img.width)
-            return out
-        }
+        private fun fromSquare(width: Int, height: Int, argb: IntArray): CrosshairPixels? =
+            if (width == height) CrosshairPixels(width, argb) else null
 
         fun load(base64: String, size: Int, stretch: Boolean = false): CrosshairPixels {
             val parsed = fromBase64(base64) ?: return CrosshairPixels(size)
