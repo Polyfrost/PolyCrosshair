@@ -26,8 +26,8 @@ object ModConfig : KtConfig(
 
     var enabled by switch(
         def = false,
-        name = "Enabled",
-        description = "Replaces the vanilla crosshair with your own.",
+        name = "polycrosshair.config.mod.enabled",
+        description = "polycrosshair.config.mod.enabled.description",
         category = GENERAL,
     )
 
@@ -36,22 +36,22 @@ object ModConfig : KtConfig(
     val normal = CrosshairProfile(
         root,
         "normal",
-        "Normal",
-        enabledDescription = "Shows this crosshair when you aren't looking at a friendly or enemy target. Turn this off to fall back to the vanilla crosshair, which Customize Vanilla Crosshair styles. While this is on, this tab's settings (such as Invert Colors) apply instead.",
+        "polycrosshair.config.category.normal",
+        enabledDescription = "polycrosshair.config.normal.enabled.description",
         enabledDefault = true,
     )
 
-    val friendly = CrosshairProfile(root, "friendly", "Friendly") { normal }
+    val friendly = CrosshairProfile(root, "friendly", "polycrosshair.config.category.friendly") { normal }
 
-    val enemy = CrosshairProfile(root, "enemy", "Enemy") { normal }
+    val enemy = CrosshairProfile(root, "enemy", "polycrosshair.config.category.enemy") { normal }
 
     //? if >=1.21 {
     val elytra = CrosshairProfile(
         root,
         "elytra",
-        "Elytra",
+        "polycrosshair.config.category.elytra",
         defaultImage = CrosshairPixels.ELYTRA,
-        enabledDescription = "Shows this below your crosshair while you're wearing an elytra.",
+        enabledDescription = "polycrosshair.config.elytra.enabled.description",
         enabledDefault = true,
         indicator = true,
     ) { normal }
@@ -128,7 +128,7 @@ object ModConfig : KtConfig(
         }
         //? if >=1.21 {
         if (Compat.addonsInstalled) {
-            elytra.enabled.description = "Turned off while Crosshair Addons' elytra indicator is on."
+            elytra.enabled.description = "polycrosshair.config.elytra.addons-description"
             options(elytra.key).forEach { it.disabledWhen(pollEveryTicks = ADDONS_POLL_TICKS) { Compat.addonsElytra } }
         }
         //?}
@@ -153,6 +153,6 @@ object ModConfig : KtConfig(
     }
 }
 
-private const val GENERAL = "General"
+private const val GENERAL = "polycrosshair.config.category.general"
 private const val FAVORITE_SEPARATOR = ","
 private const val ADDONS_POLL_TICKS = 10

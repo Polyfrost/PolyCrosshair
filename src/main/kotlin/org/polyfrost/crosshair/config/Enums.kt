@@ -20,10 +20,10 @@ enum class GridSize(val cells: Int, val label: String) {
 }
 
 enum class MirrorMode(val label: String) {
-    NONE("None"),
-    HORIZONTAL("Horizontal"),
-    VERTICAL("Vertical"),
-    QUADRANT("Quadrant");
+    NONE("polycrosshair.config.mirror-mode.option.none"),
+    HORIZONTAL("polycrosshair.config.mirror-mode.option.horizontal"),
+    VERTICAL("polycrosshair.config.mirror-mode.option.vertical"),
+    QUADRANT("polycrosshair.config.mirror-mode.option.quadrant");
 
     fun next(): MirrorMode = entries[(ordinal + 1) % entries.size]
 
@@ -35,9 +35,9 @@ enum class MirrorMode(val label: String) {
 }
 
 enum class DebugDisplayMode(val label: String) {
-    NEVER("Never"),
-    OVERLAY("Overlay"),
-    ALWAYS("Always");
+    NEVER("polycrosshair.config.debug-display-mode.option.never"),
+    OVERLAY("polycrosshair.config.debug-display-mode.option.overlay"),
+    ALWAYS("polycrosshair.config.debug-display-mode.option.always");
 
     companion object {
         val LABELS: Array<String> = entries.map { it.label }.toTypedArray()
@@ -47,13 +47,13 @@ enum class DebugDisplayMode(val label: String) {
 }
 
 enum class BlendMode(val label: String) {
-    INVERT("Invert"),
-    ADDITIVE("Additive"),
-    MULTIPLY("Multiply"),
-    SCREEN("Screen"),
-    SUBTRACT("Subtract"),
-    DARKEN("Darken"),
-    LIGHTEN("Lighten");
+    INVERT("polycrosshair.config.blend-mode.option.invert"),
+    ADDITIVE("polycrosshair.config.blend-mode.option.additive"),
+    MULTIPLY("polycrosshair.config.blend-mode.option.multiply"),
+    SCREEN("polycrosshair.config.blend-mode.option.screen"),
+    SUBTRACT("polycrosshair.config.blend-mode.option.subtract"),
+    DARKEN("polycrosshair.config.blend-mode.option.darken"),
+    LIGHTEN("polycrosshair.config.blend-mode.option.lighten");
 
     companion object {
         val LABELS: List<String> = entries.map { it.label }

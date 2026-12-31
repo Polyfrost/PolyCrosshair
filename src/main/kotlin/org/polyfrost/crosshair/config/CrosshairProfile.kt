@@ -30,7 +30,7 @@ class CrosshairProfile(
     val key: String,
     val category: String,
     val defaultImage: String = CrosshairPixels.DEFAULT,
-    enabledDescription: String = "Shows this crosshair when you look at ${category.lowercase()} targets. Turn this off to use the Normal crosshair instead.",
+    enabledDescription: String = "",
     enabledDefault: Boolean = false,
     indicator: Boolean = false,
     copySource: (() -> CrosshairProfile)? = null,
@@ -41,8 +41,8 @@ class CrosshairProfile(
 
     val enabled: Property<Boolean> = root.switch(
         id = "${key}_enabled",
-        title = "Use $category Crosshair",
-        description = enabledDescription,
+        title = "polycrosshair.config.$key.enabled",
+        description = enabledDescription.ifEmpty { "polycrosshair.config.$key.enabled.description" },
         category = category,
         default = enabledDefault,
     )
@@ -52,14 +52,14 @@ class CrosshairProfile(
     private val copyButton: Property<Void>? = copySource?.let { source ->
         root.button(
             id = "${key}_copy",
-            title = "Copy Normal and Paste Here",
-            description = "Copies every setting from the Normal crosshair and pastes it over the $category one, replacing what's here.",
+            title = "polycrosshair.config.profile.copy-button",
+            description = "polycrosshair.config.$key.copy.description",
             category = category,
-            text = "Copy & Paste",
+            text = "polycrosshair.config.profile.copy-button.text",
         ) { copyFrom(source()) }
     }
 
-    val image: Property<String> = Properties.simple("${key}_image", "Crosshair Editor", null, defaultImage, String::class.java).also {
+    val image: Property<String> = Properties.simple("${key}_image", "polycrosshair.config.profile.image", null, defaultImage, String::class.java).also {
         it[MetaKeys.VISUALIZER] = Visualizer { prop -> CrosshairEditor(this, prop) }
         it[MetaKeys.CATEGORY] = category
         it[MetaKeys.HIDE_LABEL] = true
@@ -70,16 +70,16 @@ class CrosshairProfile(
 
     val rotation: Property<Float> = root.slider(
         id = "${key}_rotation",
-        title = "Rotation",
-        description = "Rotates the crosshair clockwise around its center.",
+        title = "polycrosshair.config.profile.rotation",
+        description = "polycrosshair.config.profile.rotation.description",
         category = category,
         min = 0f, max = 360f, default = 0f, step = 1f, unit = "°",
     )
 
     val offsetX: Property<Float>? = if (indicator) root.slider(
         id = "${key}_offset_x",
-        title = "Offset X",
-        description = "How far right of the crosshair this is drawn, in crosshair pixels.",
+        title = "polycrosshair.config.profile.offset-x",
+        description = "polycrosshair.config.profile.offset-x.description",
         category = category,
         min = -32f,
         max = 32f,
@@ -89,8 +89,8 @@ class CrosshairProfile(
 
     val offsetY: Property<Float>? = if (indicator) root.slider(
         id = "${key}_offset_y",
-        title = "Offset Y",
-        description = "How far below the crosshair this is drawn, in crosshair pixels.",
+        title = "polycrosshair.config.profile.offset-y",
+        description = "polycrosshair.config.profile.offset-y.description",
         category = category,
         min = -32f,
         max = 32f,
@@ -100,8 +100,8 @@ class CrosshairProfile(
 
     private val orbit = if (indicator) root.group(
         id = "${key}_orbit",
-        title = "Move With Camera Angle",
-        description = "Moves around the crosshair as you look up and down. Replaces Offset X and Offset Y while on.",
+        title = "polycrosshair.config.profile.orbit",
+        description = "polycrosshair.config.profile.orbit.description",
         category = category,
         enableToggle = true,
         enabledByDefault = true,
@@ -109,8 +109,8 @@ class CrosshairProfile(
     val orbitEnabled: Property<Boolean>? = orbit?.enableToggle
     val orbitRadius: Property<Float>? = orbit?.slider(
         id = "radius",
-        title = "Radius",
-        description = "How far from the crosshair this circles, in crosshair pixels.",
+        title = "polycrosshair.config.profile.orbit-radius",
+        description = "polycrosshair.config.profile.orbit-radius.description",
         category = category,
         min = 0f,
         max = 32f,
@@ -120,8 +120,8 @@ class CrosshairProfile(
 
     val attackIndicatorGap: Property<Float>? = if (indicator) root.slider(
         id = "${key}_attack_indicator_gap",
-        title = "Attack Indicator Gap",
-        description = "When this overlaps the vanilla attack indicator, the indicator moves down to sit this far below it.",
+        title = "polycrosshair.config.profile.attack-indicator-gap",
+        description = "polycrosshair.config.profile.attack-indicator-gap.description",
         category = category,
         min = -16f,
         max = 16f,
@@ -131,8 +131,8 @@ class CrosshairProfile(
 
     val gridSize: Property<Int> = root.dropdown(
         id = "${key}_grid_size",
-        title = "Grid Size",
-        description = "The size of the drawing canvas, and how large the crosshair is on screen.",
+        title = "polycrosshair.config.profile.grid-size",
+        description = "polycrosshair.config.profile.grid-size.description",
         category = category,
         options = GridSize.LABELS.asList(),
         default = GridSize.ONE.ordinal,
@@ -140,16 +140,16 @@ class CrosshairProfile(
 
     val resizeStretch: Property<Boolean> = root.switch(
         id = "${key}_resize_stretch",
-        title = "Grid Resize Stretch",
-        description = "Stretches the crosshair to fill the new canvas when the grid size changes. Turn this off to keep its size and re-center it.",
+        title = "polycrosshair.config.profile.resize-stretch",
+        description = "polycrosshair.config.profile.resize-stretch.description",
         category = category,
         default = true,
     )
 
     private val outline = root.group(
         id = "${key}_outline",
-        title = "Outline",
-        description = "Draws a border around the crosshair.",
+        title = "polycrosshair.config.profile.outline",
+        description = "polycrosshair.config.profile.outline.description",
         category = category,
         enableToggle = true,
         enabledByDefault = false,
@@ -157,8 +157,8 @@ class CrosshairProfile(
     val outlineEnabled: Property<Boolean> = checkNotNull(outline.enableToggle)
     val outlineThickness: Property<Float> = outline.slider(
         id = "thickness",
-        title = "Outline Thickness",
-        description = "How far the outline extends, in crosshair pixels.",
+        title = "polycrosshair.config.profile.outline-thickness",
+        description = "polycrosshair.config.profile.outline-thickness.description",
         category = category,
         min = 0f,
         max = 1f,
@@ -167,15 +167,15 @@ class CrosshairProfile(
     )
     val outlineColor: Property<PolyColor> = outline.color(
         id = "color",
-        title = "Outline Color",
+        title = "polycrosshair.config.profile.outline-color",
         category = category,
         default = PolyColor.rgba(0, 0, 0, 255),
     )
 
     private val blending = root.group(
         id = "${key}_blending",
-        title = "Blending",
-        description = "Blends the crosshair with what's behind it instead of drawing over it. Invert matches vanilla and shows up on any background.",
+        title = "polycrosshair.config.profile.blending",
+        description = "polycrosshair.config.profile.blending.description",
         category = category,
         enableToggle = true,
         enabledByDefault = true,
@@ -183,7 +183,7 @@ class CrosshairProfile(
     val blendingEnabled: Property<Boolean> = checkNotNull(blending.enableToggle)
     val blendMode: Property<Int> = blending.dropdown(
         id = "mode",
-        title = "Blend Mode",
+        title = "polycrosshair.config.profile.blend-mode",
         description = BLEND_MODE_DESCRIPTION,
         category = category,
         options = BlendMode.LABELS,
@@ -192,15 +192,15 @@ class CrosshairProfile(
     val blend: BlendMode? get() = BlendMode.active(blendingEnabled, blendMode)
     val blendingColor: Property<PolyColor> = blending.color(
         id = "color",
-        title = "Blending Color",
+        title = "polycrosshair.config.profile.blending-color",
         category = category,
         default = PolyColor.rgba(255, 255, 255, 255),
     )
 
     private val health = root.group(
         id = "${key}_health",
-        title = "Health Color Shift",
-        description = "Recolors the crosshair when your health is low.",
+        title = "polycrosshair.config.profile.health",
+        description = "polycrosshair.config.profile.health.description",
         category = category,
         enableToggle = true,
         enabledByDefault = false,
@@ -208,8 +208,8 @@ class CrosshairProfile(
     val healthEnabled: Property<Boolean> = checkNotNull(health.enableToggle)
     val healthThreshold: Property<Float> = health.slider(
         id = "threshold",
-        title = "Health Threshold",
-        description = "The health at or below which the crosshair changes color. 20 is full health.",
+        title = "polycrosshair.config.profile.health-threshold",
+        description = "polycrosshair.config.profile.health-threshold.description",
         category = category,
         min = 1f,
         max = 20f,
@@ -218,15 +218,15 @@ class CrosshairProfile(
     )
     val healthColor: Property<PolyColor> = health.color(
         id = "color",
-        title = "Color",
+        title = "polycrosshair.config.profile.health-color",
         category = category,
         default = PolyColor.rgba(255, 60, 60, 255),
     )
 
     private val bow = if (indicator) null else root.group(
         id = "${key}_bow",
-        title = "Dynamic Bow",
-        description = "Spreads the crosshair apart when you start drawing a bow and closes it as the shot charges.",
+        title = "polycrosshair.config.profile.bow",
+        description = "polycrosshair.config.profile.bow.description",
         category = category,
         enableToggle = true,
         enabledByDefault = false,
@@ -234,8 +234,8 @@ class CrosshairProfile(
     val bowEnabled: Property<Boolean>? = bow?.enableToggle
     val bowScale: Property<Float>? = bow?.slider(
         id = "animation_scale",
-        title = "Animation Scale",
-        description = "How far the crosshair spreads apart.",
+        title = "polycrosshair.config.profile.bow-scale",
+        description = "polycrosshair.config.profile.bow-scale.description",
         category = category,
         min = 1f,
         max = 10f,
@@ -246,8 +246,8 @@ class CrosshairProfile(
     //? if >=1.21 {
     private val attack = if (indicator) null else root.group(
         id = "${key}_attack",
-        title = "Dynamic Attack",
-        description = "Spreads the crosshair apart after you attack and closes it as the cooldown recovers.",
+        title = "polycrosshair.config.profile.attack",
+        description = "polycrosshair.config.profile.attack.description",
         category = category,
         enableToggle = true,
         enabledByDefault = false,
@@ -255,8 +255,8 @@ class CrosshairProfile(
     val attackEnabled: Property<Boolean>? = attack?.enableToggle
     val attackScale: Property<Float>? = attack?.slider(
         id = "animation_scale",
-        title = "Animation Scale",
-        description = "How far the crosshair spreads apart.",
+        title = "polycrosshair.config.profile.attack-scale",
+        description = "polycrosshair.config.profile.attack-scale.description",
         category = category,
         min = 1f,
         max = 10f,
@@ -267,8 +267,8 @@ class CrosshairProfile(
 
     private val scale = root.group(
         id = "${key}_scale",
-        title = "Use Custom Scale",
-        description = "Draws the crosshair at the scale you pick here, whatever the game's GUI scale is.",
+        title = "polycrosshair.config.profile.scale",
+        description = "polycrosshair.config.profile.scale.description",
         category = category,
         enableToggle = true,
         enabledByDefault = false,
@@ -276,8 +276,8 @@ class CrosshairProfile(
     val customScaleEnabled: Property<Boolean> = checkNotNull(scale.enableToggle)
     val customScale: Property<Float> = scale.slider(
         id = "scale",
-        title = "Scale",
-        description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
+        title = "polycrosshair.config.profile.custom-scale",
+        description = "polycrosshair.config.profile.custom-scale.description",
         category = category,
         min = 0.5f,
         max = 6f,
@@ -286,16 +286,16 @@ class CrosshairProfile(
     )
     val smoothScale: Property<Boolean> = scale.switch(
         id = "smooth",
-        title = "Smooth Scaling",
-        description = "Draws the crosshair at exactly the scale you pick. Turn this off to round its size to whole GUI pixels.",
+        title = "polycrosshair.config.profile.smooth-scale",
+        description = "polycrosshair.config.profile.smooth-scale.description",
         category = category,
         default = false,
     )
 
     val showInThirdPerson: Property<Boolean> = root.switch(
         id = "${key}_third_person",
-        title = "Show in Third Person",
-        description = "Shows the crosshair in third person too.",
+        title = "polycrosshair.config.profile.show-in-third-person",
+        description = "polycrosshair.config.profile.show-in-third-person.description",
         category = category,
         //? if >=1.21 {
         default = false,
@@ -306,8 +306,8 @@ class CrosshairProfile(
 
     val visibleInSpectator: Property<Boolean> = root.switch(
         id = "${key}_spectator",
-        title = "Always Visible in Spectator",
-        description = "Shows the crosshair the whole time you're spectating. Vanilla only shows it when you look at something you can interact with.",
+        title = "polycrosshair.config.profile.visible-in-spectator",
+        description = "polycrosshair.config.profile.visible-in-spectator.description",
         category = category,
         default = false,
     )
@@ -425,8 +425,7 @@ class CrosshairProfile(
     }
 }
 
-internal const val BLEND_MODE_DESCRIPTION =
-    "How it mixes with the background. Invert flips the colors behind it, Additive brightens them, Multiply darkens them, Screen lightens them softly, Subtract takes its color away from them, and Darken and Lighten keep the darker or lighter of the two."
+internal const val BLEND_MODE_DESCRIPTION = "polycrosshair.config.blend-mode.description"
 
 private const val SHARE_PREFIX = "PolyCrosshair2-"
 private const val LEGACY_SHARE_PREFIX = "PolyCrosshair-"
