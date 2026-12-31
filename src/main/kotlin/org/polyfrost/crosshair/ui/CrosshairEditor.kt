@@ -7,7 +7,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -40,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -69,9 +69,11 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
+import org.polyfrost.crosshair.config.CrosshairShape
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
+import org.polyfrost.crosshair.config.ShapeType
 import org.polyfrost.crosshair.config.VectorShape
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
@@ -88,9 +90,11 @@ import org.polyfrost.design.ui.components.Shortcut
 import org.polyfrost.design.ui.components.ShortcutGroup
 import org.polyfrost.design.ui.components.ShortcutInput
 import org.polyfrost.design.ui.components.ShortcutSheetPanel
+import org.polyfrost.design.ui.components.Slider
 import org.polyfrost.design.ui.components.StatusText
 import org.polyfrost.design.ui.components.StatusTone
 import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Switch
 import org.polyfrost.design.ui.components.Text
 import org.polyfrost.design.ui.components.TextButton
 import org.polyfrost.design.ui.components.captureKeybinds
@@ -144,7 +148,8 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     }
     val cells = remember(reloads) { profile.grid.cells }
 
-    val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles()) }
+    val rawShape = remember(prop) { mutableStateOf(CrosshairShape()) }
+    val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles(), rawShape) }
     var version by remember(state) { mutableIntStateOf(0) }
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
     var tool by remember(prop) { mutableStateOf(Tool.PEN) }
@@ -154,6 +159,8 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
     var helpOpen by remember(prop) { mutableStateOf(false) }
+    val shape = state.shape.fit(cells)
+    val shaping = remember(state) { booleanArrayOf(false) }
 
     // LocalClipboard only has suspend functions, and the editor copies and pastes from click handlers
     @Suppress("DEPRECATION")
@@ -163,8 +170,11 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val interaction = rememberInteractionSource()
     val hovered by interaction.collectIsHoveredAsState()
     val focus = remember(prop) { FocusRequester() }
+    var editorFocused by remember { mutableStateOf(false) }
+    var canvasFocused by remember { mutableStateOf(false) }
 
     fun persist() {
+        shaping[0] = false
         writing[0] = true
         try {
             profile.write(state.pixels, state.circles)
@@ -172,6 +182,9 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             writing[0] = false
         }
         ModConfig.save()
+        if (hovered && !editorFocused) {
+            val _ = runCatching { focus.requestFocus() }
+        }
     }
 
     fun mutate(block: () -> Unit) {
@@ -191,8 +204,25 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
         persist()
     }
 
+    fun generate(next: CrosshairShape, commit: Boolean, overwrite: Boolean = false) {
+        if (!overwrite && !state.generated && !state.isEmpty()) {
+            state.shape = next
+            return
+        }
+        if (!shaping[0]) {
+            state.snapshot()
+            shaping[0] = true
+        }
+        mutate {
+            state.pixels.copyFrom(next.fit(cells).render(cells, pen))
+            state.circles.list.clear()
+        }
+        state.shape = next
+        state.generated = true
+        if (commit) persist()
+    }
+
     val focusManager = LocalFocusManager.current
-    var canvasFocused by remember { mutableStateOf(false) }
     LaunchedEffect(hovered) {
         if (hovered) {
             val _ = runCatching { focus.requestFocus() }
@@ -202,7 +232,60 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     }
 
     Column(
-        Modifier.fillMaxWidth().hoverable(interaction).captureKeybinds().padding(vertical = 4.dp),
+        Modifier
+            .fillMaxWidth()
+            .hoverable(interaction)
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (event.key) {
+                    Key.Escape -> helpOpen.also { helpOpen = false }
+
+                    Key.Delete -> {
+                        mutate {
+                            state.snapshot()
+                            state.clear()
+                        }
+                        persist()
+                        true
+                    }
+
+                    Key.S -> {
+                        guides = !guides
+                        true
+                    }
+
+                    Key.Z -> {
+                        if (state.undo()) {
+                            version++
+                            persist()
+                        }
+                        true
+                    }
+
+                    Key.Y -> {
+                        if (state.redo()) {
+                            version++
+                            persist()
+                        }
+                        true
+                    }
+
+                    Key.W -> {
+                        mirror = mirror.next()
+                        true
+                    }
+
+                    Key.C -> {
+                        tool = tool.next()
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+            .onFocusChanged { editorFocused = it.hasFocus }
+            .captureKeybinds()
+            .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -212,55 +295,9 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .clip(theme.backgroundShape)
                     .border(1.dp, theme.borderColor, theme.backgroundShape)
                     .pointerHoverIcon(PointerIcon.Crosshair)
-                    .onKeyEvent { event ->
-                        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                        when (event.key) {
-                            Key.Delete -> {
-                                mutate {
-                                    state.snapshot()
-                                    state.clear()
-                                }
-                                persist()
-                                true
-                            }
-
-                            Key.S -> {
-                                guides = !guides
-                                true
-                            }
-
-                            Key.Z -> {
-                                if (state.undo()) {
-                                    version++
-                                    persist()
-                                }
-                                true
-                            }
-
-                            Key.Y -> {
-                                if (state.redo()) {
-                                    version++
-                                    persist()
-                                }
-                                true
-                            }
-
-                            Key.W -> {
-                                mirror = mirror.next()
-                                true
-                            }
-
-                            Key.C -> {
-                                tool = tool.next()
-                                true
-                            }
-
-                            else -> false
-                        }
-                    }
                     .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
-                    .focusable()
+                    .focusTarget()
                     .pointerInput(state, mirror, pen, tool, thickness) {
                         awaitEachGesture {
                             val cell = size.width / cells.toFloat()
@@ -434,7 +471,16 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 PenColor()
                 EditorButton("Save", onClick = {
                     val current = favoriteOf(state.pixels, state.circles)
-                    if (!state.isEmpty() && current !in favorites) ModConfig.setFavorites(favorites + current)
+                    when {
+                        state.isEmpty() -> shareStatus.show(EMPTY, StatusTone.Danger)
+
+                        current in favorites -> shareStatus.show(ALREADY_SAVED, StatusTone.Info)
+
+                        else -> {
+                            ModConfig.setFavorites(favorites + current)
+                            shareStatus.show(SAVED, StatusTone.Success)
+                        }
+                    }
                 })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EditorButton("Copy", onClick = {
@@ -479,6 +525,28 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                         }
                     }
                 }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Generator", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
+                ShapeType.entries.forEach { type ->
+                    Chip(type.label, selected = shape.type == type, onClick = { generate(state.shape.copy(type = type), commit = true) })
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("Center dot", modifier = Modifier, color = theme.textColorSecondary, style = PolyTheme.typography.body.copy(fontSize = 12.sp))
+                Switch(shape.centerDot, { generate(state.shape.copy(centerDot = it), commit = true) }, label = "Center dot")
+                Spacer(Modifier.width(12.dp))
+                TextButton("Generate", { generate(state.shape, commit = true, overwrite = true) }, style = ControlStyle.Primary, size = ControlSize.Compact)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val reach = shape.reach(cells)
+                val done = { if (shaping[0]) persist() }
+                ShapeSlider("Width", shape.width, 0..reach, { generate(state.shape.copy(width = it), commit = false) }, done, Modifier.weight(1f))
+                ShapeSlider("Height", shape.height, 0..reach, { generate(state.shape.copy(height = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesHeight)
+                ShapeSlider("Gap", shape.gap, 0..shape.maxGap(cells), { generate(state.shape.copy(gap = it), commit = false) }, done, Modifier.weight(1f), shape.type.usesGap)
+                ShapeSlider("Thickness", shape.thickness, 1..shape.maxThickness(cells), { generate(state.shape.copy(thickness = it), commit = false) }, done, Modifier.weight(1f), shape.type != ShapeType.DOT || shape.centerDot)
             }
         }
 
@@ -569,6 +637,24 @@ private fun Preset(preset: CrosshairPreset, cells: Int, onLoad: () -> Unit) {
     }
 }
 
+@Composable
+private fun ShapeSlider(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Slider(
+        value.toFloat(),
+        {
+            val next = it.roundToInt()
+            if (next != value) onChange(next)
+        },
+        modifier,
+        range = range.first.toFloat()..range.last.toFloat(),
+        step = 1f,
+        enabled = enabled,
+        label = label,
+        valueText = { it.roundToInt().toString() },
+        onValueChangeFinished = onDone,
+    )
+}
+
 private fun DrawScope.drawPixels(pixels: CrosshairPixels) {
     val cell = size.width / pixels.size
     for (y in 0 until pixels.size) {
@@ -621,6 +707,9 @@ private const val FAVORITE_CIRCLES = "|"
 private const val SHARE_STATUS_MILLIS = 1500L
 private const val COPIED = "Copied!"
 private const val INVALID = "Invalid code"
+private const val SAVED = "Saved!"
+private const val ALREADY_SAVED = "Already saved"
+private const val EMPTY = "Nothing to save"
 
 private fun favoriteOf(pixels: CrosshairPixels, circles: CrosshairCircles): String {
     val base64 = pixels.toBase64()

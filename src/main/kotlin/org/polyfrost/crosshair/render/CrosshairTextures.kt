@@ -14,11 +14,13 @@ import net.minecraft.resources.Identifier as ResourceLocation
 //?} else {
 /*import net.minecraft.resources.ResourceLocation
 *///?}
+//? if >=1.21 && <1.21.2 {
+/*import net.minecraft.util.FastColor
+*///?}
 import org.polyfrost.crosshair.PolyCrosshair
 import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairProfile
-import java.io.ByteArrayInputStream
 import kotlin.math.roundToInt
 
 class CrosshairTexture(
@@ -122,7 +124,7 @@ object CrosshairTextures {
 
     private fun upload(id: String, pixels: CrosshairPixels): CrosshairTexture.Layer {
         //? if >=1.21 {
-        val native = NativeImage.read(ByteArrayInputStream(pixels.toPngBytes()))
+        val native = pixels.toNativeImage()
         //? if >=26.4 {
         /*val texture = native.use { TextureResources.from2dImage({ id }, it) }
         *///?} else if >=1.21.5 {
@@ -142,4 +144,21 @@ object CrosshairTextures {
         Minecraft.getInstance().textureManager.register(location, texture)
         return CrosshairTexture.Layer(location, texture, pixels.size, pixels.size)
     }
+
+    //? if >=1.21 {
+    private fun CrosshairPixels.toNativeImage(): NativeImage {
+        val image = NativeImage(size, size, false)
+        for (y in 0 until size) {
+            for (x in 0 until size) {
+                val color = argb[y * size + x]
+                //? if >=1.21.2 {
+                image.setPixel(x, y, color)
+                //?} else {
+                /*image.setPixelRGBA(x, y, FastColor.ABGR32.fromArgb32(color))
+                *///?}
+            }
+        }
+        return image
+    }
+    //?}
 }

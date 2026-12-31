@@ -120,7 +120,7 @@ class AttackIndicator(root: Tree) {
         description = "The GUI scale to draw the indicator at. 2 matches the Normal GUI scale.",
         category = CATEGORY,
         min = 0.5f,
-        max = 6f,
+        max = 16f,
         default = 2f,
         step = 0.5f,
     )
