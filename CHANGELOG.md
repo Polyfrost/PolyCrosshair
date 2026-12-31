@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Raised the custom scale limit from 6 to 16
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
+- Reduced the freeze when a custom crosshair is drawn for the first time on Minecraft 1.21.1 and above
 - Stopped logging warnings about mods that aren't installed
 - Looking at entities allocates less memory on Minecraft 1.8.9
 
