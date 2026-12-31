@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Crosshairs saved in PolyCrosshair 1.0 now show up in your saved crosshairs
+
 ### Changed
 
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
