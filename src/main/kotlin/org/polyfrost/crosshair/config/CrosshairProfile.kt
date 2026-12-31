@@ -395,7 +395,7 @@ class CrosshairProfile(
     private fun importLegacy(code: String): Boolean {
         val json = decodeShare(code) ?: return false
         val image = runCatching { json.get("image")?.asString }.getOrNull() ?: return false
-        if (CrosshairPixels.fromBase64(image) == null) return false
+        val pixels = CrosshairPixels.fromBase64(image) ?: return false
         resetBlendMode()
         for ((name, property) in shared) {
             val element = json.get(name) ?: continue
@@ -410,6 +410,11 @@ class CrosshairProfile(
                 }
             }.getOrNull()?.let(property::setAny)
         }
+        if (GridSize.exactly(pixels.size) == null) {
+            val fitted = pixels.fitted()
+            gridSize.set(GridSize.fitting(fitted.size).ordinal)
+            this.image.set(fitted.toBase64())
+        }
         revision++
         ModConfig.save()
         return true
@@ -418,10 +423,14 @@ class CrosshairProfile(
     private fun importLunar(code: String): Boolean {
         val pixels = CrosshairPixels.fromLunar(code) ?: return false
         val grid = GridSize.fitting(pixels.size)
-        gridSize.set(grid.ordinal)
-        write(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
-        ModConfig.save()
+        replace(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
         return true
+    }
+
+    fun replace(pixels: CrosshairPixels, circles: CrosshairCircles) {
+        gridSize.set(GridSize.fitting(pixels.size).ordinal)
+        write(pixels, circles)
+        ModConfig.save()
     }
 }
 

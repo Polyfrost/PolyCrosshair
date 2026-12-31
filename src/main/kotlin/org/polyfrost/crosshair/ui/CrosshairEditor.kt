@@ -69,6 +69,7 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
+import org.polyfrost.crosshair.config.GridSize
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
@@ -189,6 +190,16 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             state.circles.list.addAll(CrosshairCircles.load(circles, cells, stretch).list)
         }
         persist()
+    }
+
+    fun loadFavorite(entry: String) {
+        val (image, circles) = splitFavorite(entry)
+        val pixels = CrosshairPixels.fromBase64(image)
+        if (pixels == null || pixels.size == cells || GridSize.exactly(pixels.size) == null) {
+            replace(entry)
+        } else {
+            profile.replace(pixels, CrosshairCircles.load(circles, pixels.size, stretch = false))
+        }
     }
 
     val focusManager = LocalFocusManager.current
@@ -471,7 +482,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                                 key(favorite) {
                                     Favorite(
                                         favorite,
-                                        onLoad = { replace(favorite) },
+                                        onLoad = { loadFavorite(favorite) },
                                         onRemove = { ModConfig.setFavorites(favorites - favorite) },
                                     )
                                 }
