@@ -9,12 +9,19 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
+import org.polyfrost.crosshair.config.SavedSettings
 import org.polyfrost.crosshair.config.VectorShape
 import kotlin.math.roundToInt
 
-internal class EditorState(pixels: CrosshairPixels, var circles: CrosshairCircles) {
+internal class EditorState(
+    pixels: CrosshairPixels,
+    var circles: CrosshairCircles,
+    private val readSettings: () -> SavedSettings? = { null },
+    private val applySettings: (SavedSettings) -> Unit = {},
+) {
 
-    private class Snapshot(val pixels: CrosshairPixels, val circles: CrosshairCircles)
+    // settings is null for steps that only drew, so undoing one leaves the sliders alone
+    private class Snapshot(val pixels: CrosshairPixels, val circles: CrosshairCircles, val settings: SavedSettings?)
 
     var pixels by mutableStateOf(pixels)
 
@@ -32,15 +39,16 @@ internal class EditorState(pixels: CrosshairPixels, var circles: CrosshairCircle
         redoCount = redoStack.size
     }
 
-    private fun current() = Snapshot(pixels.copy(), circles.copy())
+    private fun current(withSettings: Boolean) = Snapshot(pixels.copy(), circles.copy(), if (withSettings) readSettings() else null)
 
     private fun restore(snapshot: Snapshot) {
         pixels = snapshot.pixels
         circles = snapshot.circles
+        snapshot.settings?.let(applySettings)
     }
 
-    fun snapshot() {
-        undoStack.addLast(current())
+    fun snapshot(withSettings: Boolean = false) {
+        undoStack.addLast(current(withSettings))
         if (undoStack.size > MAX_HISTORY) undoStack.removeFirst()
         redoStack.clear()
         syncCounts()
@@ -48,7 +56,7 @@ internal class EditorState(pixels: CrosshairPixels, var circles: CrosshairCircle
 
     fun undo(): Boolean {
         val previous = undoStack.removeLastOrNull() ?: return false
-        redoStack.addLast(current())
+        redoStack.addLast(current(previous.settings != null))
         restore(previous)
         syncCounts()
         return true
@@ -56,7 +64,7 @@ internal class EditorState(pixels: CrosshairPixels, var circles: CrosshairCircle
 
     fun redo(): Boolean {
         val next = redoStack.removeLastOrNull() ?: return false
-        undoStack.addLast(current())
+        undoStack.addLast(current(next.settings != null))
         restore(next)
         syncCounts()
         return true

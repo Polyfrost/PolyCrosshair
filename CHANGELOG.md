@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Crosshairs saved in PolyCrosshair 1.0 now show up in your saved crosshairs
+- Crosshairs saved in PolyCrosshair 1.0 now show up in your saved crosshairs, at the size they had there
+- Saved crosshairs now remember their custom scale and go back to it, and to their Grid Size, when you click them
+- Added Center Drawing, which centers crosshairs that are an even number of pixels wide or tall. It's turned on for you when you import one from a 16x16 canvas
 
 ### Changed
 

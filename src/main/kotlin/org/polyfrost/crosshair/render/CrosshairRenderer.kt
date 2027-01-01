@@ -48,6 +48,9 @@ object CrosshairRenderer {
     // stands in for a missing coordinate, since a nullable Float would be boxed every frame
     private const val WINDOW_CENTER = Float.NaN
 
+    // keeps float error from moving an exact screen pixel down to the one before it
+    private const val SNAP_TOLERANCE = 1e-3
+
     // fully transparent, so drawing it would change nothing anyway
     private const val NO_TINT = 0
 
@@ -131,6 +134,9 @@ object CrosshairRenderer {
 
         val offsetX = offsetX(profile)
         val offsetY = offsetY(profile)
+        val centering = profile.center.get() == true
+        val centeringX = if (centering) texture.centeringX else 0f
+        val centeringY = if (centering) texture.centeringY else 0f
         //? if <1.21 {
         /*GlStateManager.enableAlphaTest()
         *///?}
@@ -142,19 +148,21 @@ object CrosshairRenderer {
         val top: Float
         if (smooth) {
             drawn = cells
-            left = centeredX(cells * factor, centerX) + offsetX.roundToInt() * factor
-            top = centeredY(cells * factor, centerY) + offsetY.roundToInt() * factor
+            left = centeredX(cells * factor, centerX, centeringX * factor) + offsetX.roundToInt() * factor
+            top = centeredY(cells * factor, centerY, centeringY * factor) + offsetY.roundToInt() * factor
         } else {
             drawn = (cells * factor).roundToInt().coerceAtLeast(1)
             val perCell = drawn.toFloat() / cells
             val shiftX = (offsetX * perCell).roundToInt()
             val shiftY = (offsetY * perCell).roundToInt()
-            left = centeredX(drawn.toFloat(), centerX) + shiftX
-            top = centeredY(drawn.toFloat(), centerY) + shiftY
+            left = centeredX(drawn.toFloat(), centerX, centeringX * perCell) + shiftX
+            top = centeredY(drawn.toFloat(), centerY, centeringY * perCell) + shiftY
         }
         val spread = spread(profile, factor / scale)
 
-        transformed(graphics, left, top, scale, profile.rotation.get() ?: 0f, drawn / 2f) {
+        val pivotX = drawn * (0.5f - centeringX / cells)
+        val pivotY = drawn * (0.5f - centeringY / cells)
+        transformed(graphics, left, top, scale, profile.rotation.get() ?: 0f, pivotX, pivotY) {
             texture.outline?.let { outline ->
                 drawLayer(graphics, outline, drawn, cells, spread, profile.outlineColor.get()?.argb ?: -0x1000000, blend = null)
             }
@@ -170,15 +178,24 @@ object CrosshairRenderer {
         return Bounds(floor(left).toInt(), floor(top).toInt(), ceil(drawn * scale).toInt())
     }
 
-    internal inline fun transformed(graphics: GuiGraphicsExtractor, left: Float, top: Float, factor: Float, degrees: Float, pivot: Float, block: () -> Unit) {
+    internal inline fun transformed(
+        graphics: GuiGraphicsExtractor,
+        left: Float,
+        top: Float,
+        factor: Float,
+        degrees: Float,
+        pivotX: Float,
+        pivotY: Float,
+        block: () -> Unit,
+    ) {
         //? if >=1.21.6 {
         val pose = graphics.pose()
         pose.pushMatrix()
         pose.translate(left, top)
         pose.scale(factor, factor)
-        pose.translate(pivot, pivot)
+        pose.translate(pivotX, pivotY)
         pose.rotate(Math.toRadians(degrees.toDouble()).toFloat())
-        pose.translate(-pivot, -pivot)
+        pose.translate(-pivotX, -pivotY)
         block()
         pose.popMatrix()
         //?} else if >=1.21 {
@@ -186,18 +203,18 @@ object CrosshairRenderer {
         pose.pushMatrix()
         pose.translate(left, top, 0f)
         pose.scale(factor, factor, 1f)
-        pose.translate(pivot, pivot, 0f)
+        pose.translate(pivotX, pivotY, 0f)
         pose.mulPose(Quaternionf().rotateZ(Math.toRadians(degrees.toDouble()).toFloat()))
-        pose.translate(-pivot, -pivot, 0f)
+        pose.translate(-pivotX, -pivotY, 0f)
         block()
         pose.popMatrix()
         *///?} else {
         /*GL11.glPushMatrix()
         GL11.glTranslatef(left, top, 0f)
         GL11.glScalef(factor, factor, 1f)
-        GL11.glTranslatef(pivot, pivot, 0f)
+        GL11.glTranslatef(pivotX, pivotY, 0f)
         GL11.glRotatef(degrees, 0f, 0f, 1f)
-        GL11.glTranslatef(-pivot, -pivot, 0f)
+        GL11.glTranslatef(-pivotX, -pivotY, 0f)
         block()
         GL11.glPopMatrix()
         *///?}
@@ -296,30 +313,30 @@ object CrosshairRenderer {
         *///?}
     }
 
-    private fun centeredX(size: Float, center: Float): Float =
-        if (!center.isNaN()) centeredOn(center, size) else
+    private fun centeredX(size: Float, center: Float, shift: Float = 0f): Float =
+        if (!center.isNaN()) centeredOn(center, size, shift) else
             //? if >=1.21 {
-            centered(mc.window.width, size)
+            centered(mc.window.width, size, shift)
             //?} else {
-            /*centered(mc.width, size)
+            /*centered(mc.width, size, shift)
             *///?}
 
-    private fun centeredY(size: Float, center: Float): Float =
-        if (!center.isNaN()) centeredOn(center, size) else
+    private fun centeredY(size: Float, center: Float, shift: Float = 0f): Float =
+        if (!center.isNaN()) centeredOn(center, size, shift) else
             //? if >=1.21 {
-            centered(mc.window.height, size)
+            centered(mc.window.height, size, shift)
             //?} else {
-            /*centered(mc.height, size)
+            /*centered(mc.height, size, shift)
             *///?}
 
-    private fun centeredOn(center: Float, size: Float): Float {
+    private fun centeredOn(center: Float, size: Float, shift: Float): Float {
         val guiScale = guiScale()
-        return (floor((center - size / 2) * guiScale) / guiScale).toFloat()
+        return (floor((center - size / 2 + shift) * guiScale + SNAP_TOLERANCE) / guiScale).toFloat()
     }
 
-    private fun centered(screenPixels: Int, size: Float): Float {
+    private fun centered(screenPixels: Int, size: Float, shift: Float): Float {
         val guiScale = guiScale()
-        return (floor((screenPixels - size * guiScale) / 2) / guiScale).toFloat()
+        return (floor((screenPixels - size * guiScale) / 2 + shift * guiScale + SNAP_TOLERANCE) / guiScale).toFloat()
     }
 
     // options is still null while the game starts, even though modern Minecraft marks it non-null
