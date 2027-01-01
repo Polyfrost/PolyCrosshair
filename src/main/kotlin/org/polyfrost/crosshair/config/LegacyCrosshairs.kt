@@ -11,6 +11,7 @@ import java.nio.file.Path
 internal object LegacyCrosshairs {
 
     private val PROFILES = listOf("normal", "friendly", "enemy", "elytra")
+    private val DEFAULT by lazy { CrosshairPixels.fromBase64(CrosshairPixels.DEFAULT)?.argb }
 
     fun register(gameDir: () -> Path = { FabricLoader.getInstance().gameDir }) = ConfigMigrations.register("polycrosshair", 1) {
         val stored = if (exists(ModConfig.FILE)) checkNotNull(readJson(ModConfig.FILE)) { "${ModConfig.FILE} is not readable" } else emptyMap()
@@ -57,6 +58,6 @@ internal object LegacyCrosshairs {
         val image = runCatching { entry.asJsonObject.get("img").asString }.getOrNull() ?: return null
         val pixels = CrosshairPixels.fromBase64(image) ?: return null
         if (pixels.isEmpty() || pixels.size > GridSize.MAX) return null
-        return pixels.fitted().toBase64().takeIf { it != CrosshairPixels.DEFAULT }
+        return pixels.fitted().takeUnless { it.argb.contentEquals(DEFAULT) }?.toBase64()
     }
 }
