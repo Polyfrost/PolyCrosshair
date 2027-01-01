@@ -65,12 +65,13 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
     }
 
     fun fitted(): CrosshairPixels {
+        if (GridSize.exactly(size) != null) return this
         val art = argb.count { it ushr 24 != 0 }
         return GridSize.entries.asSequence()
             .filter { it >= GridSize.ONE }
             .map { resized(it.cells, stretch = false) }
             .firstOrNull { fit -> fit.argb.count { it ushr 24 != 0 } == art }
-            ?: resized(GridSize.MAX, stretch = false)
+            ?: resized(GridSize.MAX, stretch = true)
     }
 
     fun toImage(): BufferedImage {
@@ -190,7 +191,7 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
         }
 
         fun load(base64: String, size: Int, stretch: Boolean = false): CrosshairPixels {
-            val parsed = fromBase64(base64) ?: return CrosshairPixels(size)
+            val parsed = fromBase64(base64)?.fitted() ?: return CrosshairPixels(size)
             return if (parsed.size == size) parsed else parsed.resized(size, stretch)
         }
 

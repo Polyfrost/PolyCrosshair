@@ -319,6 +319,8 @@ class CrosshairProfile(
     fun circles(): CrosshairCircles = CrosshairCircles.load(circles.get().orEmpty(), grid.cells, resizeStretch.get() == true)
 
     fun write(pixels: CrosshairPixels, circles: CrosshairCircles) {
+        val size = GridSize.fitting(pixels.size)
+        if (size != grid) gridSize.set(size.ordinal)
         image.set(pixels.toBase64())
         this.circles.set(circles.encode())
         revision++
@@ -385,6 +387,7 @@ class CrosshairProfile(
         if (checked !is ShareCodeResult.Success || "image" !in checked.applied) return false
         resetBlendMode()
         shareTree.applyShareCode(trimmed, SHARE_PREFIX)
+        fitImage()
         revision++
         ModConfig.save()
         return true
@@ -395,7 +398,7 @@ class CrosshairProfile(
     private fun importLegacy(code: String): Boolean {
         val json = decodeShare(code) ?: return false
         val image = runCatching { json.get("image")?.asString }.getOrNull() ?: return false
-        val pixels = CrosshairPixels.fromBase64(image) ?: return false
+        if (CrosshairPixels.fromBase64(image) == null) return false
         resetBlendMode()
         for ((name, property) in shared) {
             val element = json.get(name) ?: continue
@@ -410,27 +413,24 @@ class CrosshairProfile(
                 }
             }.getOrNull()?.let(property::setAny)
         }
-        if (GridSize.exactly(pixels.size) == null) {
-            val fitted = pixels.fitted()
-            gridSize.set(GridSize.fitting(fitted.size).ordinal)
-            this.image.set(fitted.toBase64())
-        }
+        fitImage()
         revision++
         ModConfig.save()
         return true
     }
 
+    private fun fitImage() {
+        val saved = CrosshairPixels.fromBase64(image.get().orEmpty()) ?: return
+        val fitted = saved.fitted()
+        if (fitted !== saved) write(fitted, CrosshairCircles.load(circles.get().orEmpty(), fitted.size))
+    }
+
     private fun importLunar(code: String): Boolean {
         val pixels = CrosshairPixels.fromLunar(code) ?: return false
         val grid = GridSize.fitting(pixels.size)
-        replace(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
-        return true
-    }
-
-    fun replace(pixels: CrosshairPixels, circles: CrosshairCircles) {
-        gridSize.set(GridSize.fitting(pixels.size).ordinal)
-        write(pixels, circles)
+        write(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
         ModConfig.save()
+        return true
     }
 }
 

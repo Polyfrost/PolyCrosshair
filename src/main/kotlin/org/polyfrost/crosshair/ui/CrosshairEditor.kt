@@ -69,7 +69,6 @@ import org.polyfrost.crosshair.config.CrosshairCircles
 import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.CrosshairPreset
 import org.polyfrost.crosshair.config.CrosshairProfile
-import org.polyfrost.crosshair.config.GridSize
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
@@ -127,7 +126,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val writing = remember(prop) { booleanArrayOf(false) }
     DisposableEffect(prop) {
         val gridListener = Predicate<Int> {
-            reloads++
+            if (!writing[0]) reloads++
             false
         }
         val imageListener = Predicate<String> {
@@ -143,9 +142,8 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             profile.circles.removeCallback(imageListener)
         }
     }
-    val cells = remember(reloads) { profile.grid.cells }
-
     val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles()) }
+    val cells = state.pixels.size
     var version by remember(state) { mutableIntStateOf(0) }
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
     var tool by remember(prop) { mutableStateOf(Tool.PEN) }
@@ -194,12 +192,17 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
 
     fun loadFavorite(entry: String) {
         val (image, circles) = splitFavorite(entry)
-        val pixels = CrosshairPixels.fromBase64(image)
-        if (pixels == null || pixels.size == cells || GridSize.exactly(pixels.size) == null) {
+        val pixels = CrosshairPixels.fromBase64(image)?.fitted()
+        if (pixels == null || pixels.size <= cells) {
             replace(entry)
-        } else {
-            profile.replace(pixels, CrosshairCircles.load(circles, pixels.size, stretch = false))
+            return
         }
+        mutate {
+            state.snapshot()
+            state.pixels = pixels
+            state.circles = CrosshairCircles.load(circles, pixels.size)
+        }
+        persist()
     }
 
     val focusManager = LocalFocusManager.current
@@ -272,7 +275,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
                     .focusable()
-                    .pointerInput(state, mirror, pen, tool, thickness) {
+                    .pointerInput(state, cells, mirror, pen, tool, thickness) {
                         awaitEachGesture {
                             val cell = size.width / cells.toFloat()
                             var origin: Pair<Int, Int>? = null

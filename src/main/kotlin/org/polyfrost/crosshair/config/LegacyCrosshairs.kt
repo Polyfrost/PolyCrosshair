@@ -10,13 +10,21 @@ import java.nio.file.Path
 
 internal object LegacyCrosshairs {
 
-    fun register() = ConfigMigrations.register("polycrosshair", 1) {
-        val designs = find(FabricLoader.getInstance().gameDir)
-        if (designs.isEmpty()) return@register
-        val saved = editJson(ModConfig.FILE, create = true) {
-            this["favorites"] = merge(this["favorites"] as? String, designs)
-        }
-        check(saved) { "${ModConfig.FILE} is not readable" }
+    private val PROFILES = listOf("normal", "friendly", "enemy", "elytra")
+
+    fun register(gameDir: () -> Path = { FabricLoader.getInstance().gameDir }) = ConfigMigrations.register("polycrosshair", 1) {
+        val stored = if (exists(ModConfig.FILE)) checkNotNull(readJson(ModConfig.FILE)) { "${ModConfig.FILE} is not readable" } else emptyMap()
+        val designs = find(gameDir())
+        val changes = PROFILES.flatMap { fitImage(stored, it) }.toMap().toMutableMap()
+        if (designs.isNotEmpty()) changes["favorites"] = merge(stored["favorites"] as? String, designs)
+        if (changes.isNotEmpty()) writeJson(ModConfig.FILE, stored + changes)
+    }
+
+    private fun fitImage(stored: Map<String, Any?>, profile: String): List<Pair<String, Any>> {
+        val saved = (stored["${profile}_image"] as? String)?.let(CrosshairPixels::fromBase64) ?: return emptyList()
+        val fitted = saved.fitted()
+        if (fitted === saved) return emptyList()
+        return listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to GridSize.fitting(fitted.size).ordinal)
     }
 
     fun merge(favorites: String?, designs: List<String>): String =
