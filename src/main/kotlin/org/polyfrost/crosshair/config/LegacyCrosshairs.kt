@@ -11,6 +11,8 @@ import java.nio.file.Path
 internal object LegacyCrosshairs {
 
     private val PROFILES = listOf("normal", "friendly", "enemy", "elytra")
+    private val LAUNCHER_FOLDERS = listOf("clusters", "shared")
+    private const val SHARED_GAME = ".minecraft"
     private val DEFAULT by lazy { CrosshairPixels.fromBase64(CrosshairPixels.DEFAULT)?.argb }
 
     fun register(gameDir: () -> Path = { FabricLoader.getInstance().gameDir }) = ConfigMigrations.register("polycrosshair", 1) {
@@ -38,8 +40,14 @@ internal object LegacyCrosshairs {
         .distinct()
 
     private fun instances(gameDir: Path): List<Path> {
-        val parent = gameDir.parent?.takeIf { it.fileName?.toString() == "clusters" } ?: return listOf(gameDir)
-        return (listOf(gameDir) + folders(parent)).distinct()
+        val parent = gameDir.parent ?: return listOf(gameDir)
+        val launcher = when {
+            parent.fileName?.toString() in LAUNCHER_FOLDERS -> parent.parent
+            gameDir.fileName.toString() == SHARED_GAME -> parent
+            else -> null
+        }
+        if (launcher == null || !Files.isDirectory(launcher.resolve("clusters"))) return listOf(gameDir)
+        return (listOf(gameDir, launcher.resolve(SHARED_GAME)) + LAUNCHER_FOLDERS.flatMap { folders(launcher.resolve(it)) }).distinct()
     }
 
     private fun folders(dir: Path): List<Path> = runCatching {

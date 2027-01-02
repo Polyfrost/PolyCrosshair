@@ -159,6 +159,16 @@ class LegacyCrosshairsTest {
     }
 
     @Test
+    fun `designs are found between the shared and dedicated folders of the launcher`(@TempDir root: Path) {
+        val folders = listOf(".minecraft", "clusters/1.8.9 Forge", "shared/pvp")
+        val designs = folders.mapIndexed { index, folder ->
+            filled(15, index + 2).also { write(root.resolve(folder), "Default Profile", listOf(it), CrosshairPixels(15)) }.toBase64()
+        }
+
+        for (folder in folders) assertEquals(designs.toSet(), LegacyCrosshairs.find(root.resolve(folder)).toSet(), folder)
+    }
+
+    @Test
     fun `other game folders are left alone outside clusters`(@TempDir root: Path) {
         val game = Files.createDirectories(root.resolve("instances/new"))
         write(root.resolve("instances/old"), "Default Profile", listOf(filled(16, 15)), CrosshairPixels(15))
