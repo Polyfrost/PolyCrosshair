@@ -69,7 +69,7 @@ class LegacyCrosshairsTest {
     }
 
     @Test
-    fun `stored 16x16 images move to the grid that holds them`(@TempDir root: Path) {
+    fun `stored 16x16 images only move to a larger grid`(@TempDir root: Path) {
         val profile = Files.createDirectories(root.resolve("profile"))
         val small = filled(16, 15)
         val large = filled(16, 16)
@@ -80,7 +80,7 @@ class LegacyCrosshairsTest {
         val stored = json(files(root).getValue("profile/$FILE"))
         assertEquals(GridSize.TWO.ordinal, stored["normal_grid_size"].asInt)
         assertArrayEquals(large.art(), CrosshairPixels.load(stored["normal_image"].asString, 31).art())
-        assertEquals(GridSize.ONE.ordinal, stored["enemy_grid_size"].asInt)
+        assertEquals(GridSize.TWO.ordinal, stored["enemy_grid_size"].asInt)
         assertArrayEquals(small.art(), CrosshairPixels.load(stored["enemy_image"].asString, 15).art())
     }
 

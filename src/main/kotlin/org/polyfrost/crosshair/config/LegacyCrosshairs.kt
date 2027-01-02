@@ -25,7 +25,8 @@ internal object LegacyCrosshairs {
         val saved = (stored["${profile}_image"] as? String)?.let(CrosshairPixels::fromBase64) ?: return emptyList()
         val fitted = saved.fitted()
         if (fitted === saved) return emptyList()
-        return listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to GridSize.fitting(fitted.size).ordinal)
+        val grid = (stored["${profile}_grid_size"] as? Number)?.toInt() ?: GridSize.ONE.ordinal
+        return listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to maxOf(grid, GridSize.fitting(fitted.size).ordinal))
     }
 
     fun merge(favorites: String?, designs: List<String>): String =

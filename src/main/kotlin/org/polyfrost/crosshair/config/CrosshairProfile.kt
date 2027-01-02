@@ -422,7 +422,9 @@ class CrosshairProfile(
     private fun fitImage() {
         val saved = CrosshairPixels.fromBase64(image.get().orEmpty()) ?: return
         val fitted = saved.fitted()
-        if (fitted !== saved) write(fitted, CrosshairCircles.load(circles.get().orEmpty(), fitted.size))
+        if (fitted === saved) return
+        if (fitted.size <= grid.cells) image.set(fitted.toBase64())
+        else write(fitted, CrosshairCircles.load(circles.get().orEmpty(), fitted.size))
     }
 
     private fun importLunar(code: String): Boolean {
