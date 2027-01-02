@@ -110,6 +110,7 @@ object ModConfig : KtConfig(
         options("attack_indicator").forEach { if (it !== attackIndicator.enabled) it.dependsOn(attackIndicator.enabled) }
         attackIndicator.color.dependsOn(attackIndicator.blendingEnabled, expected = false)
         attackIndicator.color.dependsOn(attackIndicator.chargeColorsEnabled, expected = false)
+        attackIndicator.chargeColorsWithBlending.dependsOn(attackIndicator.blendingEnabled)
         //?}
 
         options("debug_crosshair").forEach { if (it !== debugCrosshair.enabled) it.dependsOn(debugCrosshair.enabled) }
