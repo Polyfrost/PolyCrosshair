@@ -148,7 +148,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
     var tool by remember(prop) { mutableStateOf(Tool.PEN) }
     var thickness by remember(prop) { mutableFloatStateOf(1f) }
-    var draft by remember(state) { mutableStateOf<VectorShape?>(null) }
+    var draft by remember(state, cells) { mutableStateOf<VectorShape?>(null) }
     var guides by remember(prop) { mutableStateOf(true) }
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
@@ -389,10 +389,11 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 Canvas(Modifier.size(CANVAS_SIZE).transparencyCheckerboard(CANVAS_SIZE / cells)) {
                     version
                     val cell = this.size.width / cells
+                    val pixels = state.pixels
 
                     for (y in 0 until cells) {
                         for (x in 0 until cells) {
-                            val argb = state.pixels[x, y]
+                            val argb = pixels[x, y]
                             if (argb ushr 24 != 0) {
                                 drawRect(Color(argb), Offset(x * cell, y * cell), Size(cell, cell))
                             }
