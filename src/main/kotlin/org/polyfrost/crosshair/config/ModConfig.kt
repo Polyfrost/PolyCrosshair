@@ -111,11 +111,31 @@ object ModConfig : KtConfig(
         attackIndicator.color.dependsOn(attackIndicator.blendingEnabled, expected = false)
         attackIndicator.color.dependsOn(attackIndicator.chargeColorsEnabled, expected = false)
         attackIndicator.chargeColorsWithBlending.dependsOn(attackIndicator.blendingEnabled)
+        with(attackIndicator) {
+            for (color in listOf(chargingColor, readyColor)) {
+                color.disabledWhen(blendingEnabled, chargeColorsWithBlending) {
+                    blendingEnabled.get() == true && chargeColorsWithBlending.get() != true
+                }
+            }
+            blendingColor.disabledWhen(chargeColorsEnabled, chargeColorsWithBlending) {
+                chargeColorsEnabled.get() == true && chargeColorsWithBlending.get() == true
+            }
+        }
         //?}
 
         options("debug_crosshair").forEach { if (it !== debugCrosshair.enabled) it.dependsOn(debugCrosshair.enabled) }
-        for (axis in listOf(debugCrosshair.xAxis, debugCrosshair.yAxis, debugCrosshair.zAxis)) {
-            axis.outlineColor.dependsOn(axis.outline)
+        options("debug_crosshair").forEach {
+            if (it !== debugCrosshair.enabled && it !== debugCrosshair.displayMode) {
+                it.disabledWhen(debugCrosshair.displayMode) { debugCrosshair.displayMode.get() == DebugDisplayMode.NEVER.ordinal }
+            }
+        }
+        val axes = listOf(debugCrosshair.xAxis, debugCrosshair.yAxis, debugCrosshair.zAxis)
+        for (axis in axes) axis.outlineColor.dependsOn(axis.outline)
+        for (option in listOf(debugCrosshair.perspective, debugCrosshair.axisWidth)) {
+            option.disabledWhen(*axes.map { it.enabled }.toTypedArray()) { axes.none { it.enabled.get() == true } }
+        }
+        debugCrosshair.outlineWidth.disabledWhen(*axes.flatMap { listOf(it.enabled, it.outline) }.toTypedArray()) {
+            axes.none { it.enabled.get() == true && it.outline.get() == true }
         }
 
         for (group in root.map.values.filterIsInstance<Tree>()) {

@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Drawing with blend modes no longer allocates memory every frame on Minecraft 1.8.9 and 1.21.1
 - Stopped logging warnings about mods that aren't installed
 - Looking at entities allocates less memory on Minecraft 1.8.9
-- Use With Blending is grayed out while Blending is off for the attack indicator
+- Attack indicator and debug crosshair options that do nothing with your other settings are grayed out, such as Charging Color while Blending is on and Use With Blending is off
 
 ### Removed
 
