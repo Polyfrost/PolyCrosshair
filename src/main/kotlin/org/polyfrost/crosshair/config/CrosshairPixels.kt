@@ -64,14 +64,26 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
         return out
     }
 
-    fun fitted(): CrosshairPixels {
+    fun fitted(min: GridSize = GridSize.ONE): CrosshairPixels {
         if (GridSize.exactly(size) != null) return this
-        val art = argb.count { it ushr 24 != 0 }
-        return GridSize.entries.asSequence()
-            .filter { it >= GridSize.ONE }
-            .map { resized(it.cells, stretch = false) }
-            .firstOrNull { fit -> fit.argb.count { it ushr 24 != 0 } == art }
-            ?: resized(GridSize.MAX, stretch = true)
+        var minX = size
+        var minY = size
+        var maxX = -1
+        var maxY = -1
+        for (y in 0 until size) for (x in 0 until size) if (isOpaque(x, y)) {
+            minX = min(minX, x)
+            maxX = max(maxX, x)
+            minY = min(minY, y)
+            maxY = max(maxY, y)
+        }
+        val grid = GridSize.entries.firstOrNull { it >= maxOf(min, GridSize.ONE) && it.cells > max(maxX - minX, maxY - minY) }
+            ?: return resized(GridSize.MAX, stretch = true)
+        val centered = ((grid.cells - size) / 2f).roundToInt()
+        val dx = centered.coerceIn(-minX, grid.cells - 1 - maxX)
+        val dy = centered.coerceIn(-minY, grid.cells - 1 - maxY)
+        val out = CrosshairPixels(grid.cells)
+        for (y in 0 until size) for (x in 0 until size) out[x + dx, y + dy] = this[x, y]
+        return out
     }
 
     fun toImage(): BufferedImage {
@@ -191,8 +203,9 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
         }
 
         fun load(base64: String, size: Int, stretch: Boolean = false): CrosshairPixels {
-            val parsed = fromBase64(base64)?.fitted() ?: return CrosshairPixels(size)
-            return if (parsed.size == size) parsed else parsed.resized(size, stretch)
+            val parsed = fromBase64(base64) ?: return CrosshairPixels(size)
+            val fitted = parsed.fitted(GridSize.fitting(size))
+            return if (fitted.size == size) fitted else fitted.resized(size, stretch && fitted === parsed)
         }
 
         fun empty(size: Int): String = CrosshairPixels(size).toBase64()

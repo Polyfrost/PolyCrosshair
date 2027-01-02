@@ -25,10 +25,15 @@ internal object LegacyCrosshairs {
 
     private fun fitImage(stored: Map<String, Any?>, profile: String): List<Pair<String, Any>> {
         val saved = (stored["${profile}_image"] as? String)?.let(CrosshairPixels::fromBase64) ?: return emptyList()
-        val fitted = saved.fitted()
+        val current = GridSize.of((stored["${profile}_grid_size"] as? Number)?.toInt() ?: GridSize.ONE.ordinal)
+        val fitted = saved.fitted(current)
         if (fitted === saved) return emptyList()
-        val grid = (stored["${profile}_grid_size"] as? Number)?.toInt() ?: GridSize.ONE.ordinal
-        return listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to maxOf(grid, GridSize.fitting(fitted.size).ordinal))
+        val grid = GridSize.fitting(fitted.size)
+        val changes = listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to grid.ordinal)
+        val circles = stored["${profile}_circles"] as? String
+        if (circles.isNullOrEmpty() || grid == current) return changes
+        val shown = CrosshairCircles.load(circles, current.cells, stored["${profile}_resize_stretch"] as? Boolean ?: true)
+        return changes + ("${profile}_circles" to shown.resized(grid.cells, stretch = false).encode())
     }
 
     fun merge(favorites: String?, designs: List<String>): String =
@@ -67,6 +72,6 @@ internal object LegacyCrosshairs {
         val image = runCatching { entry.asJsonObject.get("img").asString }.getOrNull() ?: return null
         val pixels = CrosshairPixels.fromBase64(image) ?: return null
         if (pixels.isEmpty() || pixels.size > GridSize.MAX) return null
-        return pixels.fitted().takeUnless { it.argb.contentEquals(DEFAULT) }?.toBase64()
+        return pixels.takeUnless { it.fitted().argb.contentEquals(DEFAULT) }?.toBase64()
     }
 }

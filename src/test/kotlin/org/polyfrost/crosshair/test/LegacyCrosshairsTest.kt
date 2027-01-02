@@ -41,7 +41,7 @@ class LegacyCrosshairsTest {
         val after = files(root)
         assertEquals(setOf("profile/$FILE", "profile/$VERSIONS"), (after.keys + before.keys).filterTo(HashSet()) { after[it] != before[it] })
         assertEquals(before[root.relativize(old).joinToString("/")], after[root.relativize(old).joinToString("/")])
-        val expected = json("""{"enabled":true,"normal_image":"$image","normal_grid_size":1,"normal_scale":{"scale":3.5},"favorites":"$image,${design.fitted().toBase64()}"}""")
+        val expected = json("""{"enabled":true,"normal_image":"$image","normal_grid_size":1,"normal_scale":{"scale":3.5},"favorites":"$image,${design.toBase64()}"}""")
         assertEquals(expected, json(after.getValue("profile/$FILE")))
         assertEquals(1, json(after.getValue("profile/$VERSIONS"))["polycrosshair"].asInt)
     }
@@ -81,7 +81,23 @@ class LegacyCrosshairsTest {
         assertEquals(GridSize.TWO.ordinal, stored["normal_grid_size"].asInt)
         assertArrayEquals(large.art(), CrosshairPixels.load(stored["normal_image"].asString, 31).art())
         assertEquals(GridSize.TWO.ordinal, stored["enemy_grid_size"].asInt)
-        assertArrayEquals(small.art(), CrosshairPixels.load(stored["enemy_image"].asString, 15).art())
+        assertEquals(31, CrosshairPixels.fromBase64(stored["enemy_image"].asString)?.size)
+        assertArrayEquals(small.art(), CrosshairPixels.load(stored["enemy_image"].asString, 31, stretch = true).art())
+    }
+
+    @Test
+    fun `circles keep their size when the grid grows`(@TempDir root: Path) {
+        val profile = Files.createDirectories(root.resolve("profile"))
+        val circles = "15;7.5:7.5:3.0:1.0:ffffffff"
+        Files.write(profile.resolve(FILE), """{"normal_image":"${filled(16, 16).toBase64()}","normal_grid_size":1,"normal_circles":"$circles"}""".toByteArray())
+
+        migrate(Files.createDirectories(root.resolve("game")), profile)
+
+        val stored = json(files(root).getValue("profile/$FILE"))
+        assertEquals(
+            CrosshairCircles.load(circles, 31).encode(),
+            CrosshairCircles.load(stored["normal_circles"].asString, 31, stretch = true).encode(),
+        )
     }
 
     @Test
@@ -142,6 +158,19 @@ class LegacyCrosshairsTest {
 
         assertEquals(15, fitted.size)
         assertArrayEquals(filled(15, 15).argb, fitted.argb)
+
+        val art = filled(15, 15)
+        for (dx in 0..1) for (dy in 0..1) {
+            val moved = CrosshairPixels(16)
+            for (y in 0 until 15) for (x in 0 until 15) moved[x + dx, y + dy] = art[x, y]
+            assertArrayEquals(art.argb, moved.fitted().argb, "$dx, $dy")
+        }
+    }
+
+    @Test
+    fun `a 16x16 image on a larger grid is not stretched`() {
+        val loaded = CrosshairPixels.load(filled(16, 15).toBase64(), GridSize.TWO.cells, stretch = true)
+        assertArrayEquals(filled(16, 15).art(), loaded.art())
     }
 
     @Test
@@ -155,7 +184,7 @@ class LegacyCrosshairsTest {
         val broken = Files.createDirectories(game.resolve("OneConfig/profiles/Broken/polycrosshair"))
         Files.write(broken.resolve("config.json"), "{".toByteArray())
 
-        assertEquals(listOf(first, current, second).map { it.fitted().toBase64() }, LegacyCrosshairs.find(game))
+        assertEquals(listOf(first, current, second).map { it.toBase64() }, LegacyCrosshairs.find(game))
     }
 
     @Test
