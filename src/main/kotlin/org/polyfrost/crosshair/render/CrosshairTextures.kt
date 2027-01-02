@@ -25,6 +25,8 @@ class CrosshairTexture(
     val art: Layer,
     val tintMask: Layer,
     val outline: Layer?,
+    val centeringX: Float,
+    val centeringY: Float,
 ) {
     //~ if >=26.4 'DynamicTexture' -> 'TextureResources'
     class Layer(val location: ResourceLocation, val texture: DynamicTexture, val width: Int, val height: Int) {
@@ -95,6 +97,8 @@ object CrosshairTextures {
             upload("${id}_art", art),
             upload("${id}_mask", art.tintMask()),
             outline?.let { upload("${id}_outline", it) },
+            art.centeringShift(scale, horizontal = true),
+            art.centeringShift(scale, horizontal = false),
         )
     }
 

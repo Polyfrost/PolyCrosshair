@@ -123,7 +123,7 @@ object DebugCrosshairRenderer {
         val length = (reach * hypot(projected.x, projected.y)).roundToInt()
         if (length <= 0) return
         val degrees = Math.toDegrees(atan2(projected.y, projected.x).toDouble()).toFloat()
-        CrosshairRenderer.transformed(graphics, centerX, centerY, pixelSize, degrees, 0f) {
+        CrosshairRenderer.transformed(graphics, centerX, centerY, pixelSize, degrees, 0f, 0f) {
             //? if >=1.21 {
             graphics.fill(0, -width / 2, length, width - width / 2, argb)
             //?} else {

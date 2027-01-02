@@ -146,6 +146,14 @@ class CrosshairProfile(
         default = true,
     )
 
+    val center: Property<Boolean> = root.switch(
+        id = "${key}_center",
+        title = "Center Drawing",
+        description = "Centers a drawing that sits half a pixel off because it's an even number of pixels wide or tall.",
+        category = category,
+        default = false,
+    )
+
     private val outline = root.group(
         id = "${key}_outline",
         title = "Outline",
@@ -279,10 +287,10 @@ class CrosshairProfile(
         title = "Scale",
         description = "The GUI scale to draw the crosshair at. 2 matches the Normal GUI scale.",
         category = category,
-        min = 0.5f,
-        max = 6f,
-        default = 2f,
-        step = 0.5f,
+        min = CUSTOM_SCALE_MIN,
+        max = CUSTOM_SCALE_MAX,
+        default = CUSTOM_SCALE_DEFAULT,
+        step = CUSTOM_SCALE_STEP,
     )
     val smoothScale: Property<Boolean> = scale.switch(
         id = "smooth",
@@ -326,12 +334,27 @@ class CrosshairProfile(
         revision++
     }
 
+    internal fun savedSettings() = SavedSettings(
+        customScaleEnabled.get() == true,
+        customScale.get() ?: CUSTOM_SCALE_DEFAULT,
+        smoothScale.get() == true,
+        center.get() == true,
+    )
+
+    internal fun apply(settings: SavedSettings) {
+        customScaleEnabled.set(settings.customScale)
+        customScale.set(settings.scale)
+        smoothScale.set(settings.smooth)
+        center.set(settings.center)
+    }
+
     private val shared: Map<String, Property<*>> = buildMap {
         fun add(name: String, property: Property<*>?) {
             if (property != null) put(name, property)
         }
         add("grid", gridSize)
         add("stretch", resizeStretch)
+        add("center", center)
         add("image", image)
         add("circles", circles)
         add("rotation", rotation)
@@ -385,7 +408,7 @@ class CrosshairProfile(
         if (trimmed.startsWith(LEGACY_SHARE_PREFIX)) return importLegacy(trimmed)
         val checked = shareTree.applyShareCode(trimmed, SHARE_PREFIX) { it.id == "image" }
         if (checked !is ShareCodeResult.Success || "image" !in checked.applied) return false
-        resetBlendMode()
+        resetNewerOptions()
         shareTree.applyShareCode(trimmed, SHARE_PREFIX)
         fitImage()
         revision++
@@ -393,13 +416,17 @@ class CrosshairProfile(
         return true
     }
 
-    private fun resetBlendMode() = blendMode.set(BlendMode.INVERT.ordinal)
+    // codes from older versions don't have these
+    private fun resetNewerOptions() {
+        blendMode.set(BlendMode.INVERT.ordinal)
+        center.set(false)
+    }
 
     private fun importLegacy(code: String): Boolean {
         val json = decodeShare(code) ?: return false
         val image = runCatching { json.get("image")?.asString }.getOrNull() ?: return false
         if (CrosshairPixels.fromBase64(image) == null) return false
-        resetBlendMode()
+        resetNewerOptions()
         for ((name, property) in shared) {
             val element = json.get(name) ?: continue
             runCatching {
@@ -422,13 +449,16 @@ class CrosshairProfile(
     private fun fitImage() {
         val saved = CrosshairPixels.fromBase64(image.get().orEmpty()) ?: return
         val fitted = saved.fitted()
-        if (fitted !== saved) write(fitted, CrosshairCircles.load(circles.get().orEmpty(), fitted.size))
+        if (fitted === saved) return
+        write(fitted, CrosshairCircles.load(circles.get().orEmpty(), fitted.size))
+        if (saved.centeredOnEvenCanvas()) center.set(true)
     }
 
     private fun importLunar(code: String): Boolean {
         val pixels = CrosshairPixels.fromLunar(code) ?: return false
         val grid = GridSize.fitting(pixels.size)
         write(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
+        center.set(pixels.centeredOnEvenCanvas())
         ModConfig.save()
         return true
     }
@@ -436,6 +466,11 @@ class CrosshairProfile(
 
 internal const val BLEND_MODE_DESCRIPTION =
     "How it mixes with the background. Invert flips the colors behind it, Additive brightens them, Multiply darkens them, Screen lightens them softly, Subtract takes its color away from them, and Darken and Lighten keep the darker or lighter of the two."
+
+internal const val CUSTOM_SCALE_MIN = 0.5f
+internal const val CUSTOM_SCALE_MAX = 6f
+internal const val CUSTOM_SCALE_STEP = 0.5f
+private const val CUSTOM_SCALE_DEFAULT = 2f
 
 private const val SHARE_PREFIX = "PolyCrosshair2-"
 private const val LEGACY_SHARE_PREFIX = "PolyCrosshair-"

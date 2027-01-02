@@ -74,6 +74,28 @@ class CrosshairPixels(val size: Int, val argb: IntArray = IntArray(size * size))
             ?: resized(GridSize.MAX, stretch = true)
     }
 
+    /** How many cells to move the art to center it along one axis, if it's exactly half a cell off. [scale] is how many pixels a cell takes here. */
+    fun centeringShift(scale: Int, horizontal: Boolean): Float = when (doubledOffset(horizontal)) {
+        scale -> -0.5f
+        -scale -> 0.5f
+        else -> 0f
+    }
+
+    /** Every grid has an odd size, so art centered on an even canvas ends up half a cell off on all of them. */
+    fun centeredOnEvenCanvas(): Boolean = size % 2 == 0 && (doubledOffset(horizontal = true) == 0 || doubledOffset(horizontal = false) == 0)
+
+    private fun doubledOffset(horizontal: Boolean): Int {
+        var first = size
+        var last = -1
+        for (i in argb.indices) {
+            if (argb[i] ushr 24 == 0) continue
+            val at = if (horizontal) i % size else i / size
+            first = min(first, at)
+            last = max(last, at)
+        }
+        return first + last + 1 - size
+    }
+
     fun toImage(): BufferedImage {
         val img = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
         img.setRGB(0, 0, size, size, argb, 0, size)

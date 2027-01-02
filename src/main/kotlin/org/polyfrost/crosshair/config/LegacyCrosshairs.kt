@@ -25,13 +25,19 @@ internal object LegacyCrosshairs {
         val saved = (stored["${profile}_image"] as? String)?.let(CrosshairPixels::fromBase64) ?: return emptyList()
         val fitted = saved.fitted()
         if (fitted === saved) return emptyList()
-        return listOf("${profile}_image" to fitted.toBase64(), "${profile}_grid_size" to GridSize.fitting(fitted.size).ordinal)
+        return buildList {
+            add("${profile}_image" to fitted.toBase64())
+            add("${profile}_grid_size" to GridSize.fitting(fitted.size).ordinal)
+            if (saved.centeredOnEvenCanvas()) add("${profile}_center" to true)
+        }
     }
 
-    fun merge(favorites: String?, designs: List<String>): String =
-        (favorites.orEmpty().split(FAVORITE_SEPARATOR).filter { it.isNotEmpty() } + designs).distinct().joinToString(FAVORITE_SEPARATOR)
+    fun merge(favorites: String?, designs: List<SavedCrosshair>): String {
+        val saved = favorites.orEmpty().split(FAVORITE_SEPARATOR).filter { it.isNotEmpty() }.distinct()
+        return designs.fold(saved) { entries, design -> design.addTo(entries) }.joinToString(FAVORITE_SEPARATOR)
+    }
 
-    fun find(gameDir: Path): List<String> = instances(gameDir.toAbsolutePath().normalize())
+    fun find(gameDir: Path): List<SavedCrosshair> = instances(gameDir.toAbsolutePath().normalize())
         .flatMap { folders(it.resolve("OneConfig/profiles")) }
         .flatMap { read(it.resolve("polycrosshair/config.json")) }
         .distinct()
@@ -45,7 +51,7 @@ internal object LegacyCrosshairs {
         Files.newDirectoryStream(dir) { Files.isDirectory(it) }.use { it.sorted() }
     }.getOrDefault(emptyList())
 
-    private fun read(file: Path): List<String> {
+    private fun read(file: Path): List<SavedCrosshair> {
         if (!Files.isRegularFile(file)) return emptyList()
         val json = runCatching {
             Files.newBufferedReader(file).use { Gson().fromJson(it, JsonObject::class.java) }
@@ -54,10 +60,18 @@ internal object LegacyCrosshairs {
         return (saved + listOfNotNull(json.get("newCurrentCrosshair"))).mapNotNull(::convert)
     }
 
-    private fun convert(entry: JsonElement): String? {
+    private fun convert(entry: JsonElement): SavedCrosshair? {
         val image = runCatching { entry.asJsonObject.get("img").asString }.getOrNull() ?: return null
         val pixels = CrosshairPixels.fromBase64(image) ?: return null
         if (pixels.isEmpty() || pixels.size > GridSize.MAX) return null
-        return pixels.fitted().takeUnless { it.argb.contentEquals(DEFAULT) }?.toBase64()
+        val fitted = pixels.fitted()
+        if (fitted.argb.contentEquals(DEFAULT)) return null
+        val percent = runCatching { entry.asJsonObject.get("scale").asFloat }.getOrNull()?.takeIf { it > 0f } ?: 100f
+        val scale = percent / 100f * drawnCells(pixels.size) / pixels.size
+        val scaled = scale != 1f
+        return SavedCrosshair(fitted.toBase64(), settings = SavedSettings(scaled, scale, smooth = scaled, pixels.centeredOnEvenCanvas(), guiRelative = true))
     }
+
+    // 1.0 drew every canvas at the size of a 15x15 or 16x16 one, so larger canvases had smaller cells
+    private fun drawnCells(canvas: Int) = if (canvas % 2 == 0) 16 else 15
 }

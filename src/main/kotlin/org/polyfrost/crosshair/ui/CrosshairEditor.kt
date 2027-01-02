@@ -72,7 +72,9 @@ import org.polyfrost.crosshair.config.CrosshairProfile
 import org.polyfrost.crosshair.config.Line
 import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.ModConfig
+import org.polyfrost.crosshair.config.SavedCrosshair
 import org.polyfrost.crosshair.config.VectorShape
+import org.polyfrost.crosshair.render.CrosshairRenderer
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.design.ui.ExperimentalDesignUiApi
@@ -142,7 +144,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             profile.circles.removeCallback(imageListener)
         }
     }
-    val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles()) }
+    val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles(), profile::savedSettings, profile::apply) }
     val cells = state.pixels.size
     var version by remember(state) { mutableIntStateOf(0) }
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
@@ -180,7 +182,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
 
     fun replace(entry: String) {
         val stretch = profile.resizeStretch.get() == true
-        val (image, circles) = splitFavorite(entry)
+        val (image, circles) = SavedCrosshair.decode(entry)
         mutate {
             state.snapshot()
             state.pixels.copyFrom(CrosshairPixels.load(image, cells, stretch))
@@ -191,16 +193,18 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     }
 
     fun loadFavorite(entry: String) {
-        val (image, circles) = splitFavorite(entry)
+        val (image, circles, settings) = SavedCrosshair.decode(entry)
         val pixels = CrosshairPixels.fromBase64(image)?.fitted()
-        if (pixels == null || pixels.size <= cells) {
+        // a saved scale only gives the same size on the grid it was saved on
+        if (pixels == null || (settings == null && pixels.size <= cells)) {
             replace(entry)
             return
         }
         mutate {
-            state.snapshot()
+            state.snapshot(withSettings = settings != null)
             state.pixels = pixels
             state.circles = CrosshairCircles.load(circles, pixels.size)
+            settings?.let { profile.apply(it.resolved(CrosshairRenderer.guiScale())) }
         }
         persist()
     }
@@ -447,8 +451,8 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 EditorButton("Reset", onClick = { replace(profile.defaultImage) })
                 PenColor()
                 EditorButton("Save", onClick = {
-                    val current = favoriteOf(state.pixels, state.circles)
-                    if (!state.isEmpty() && current !in favorites) ModConfig.setFavorites(favorites + current)
+                    val current = SavedCrosshair(state.pixels.toBase64(), state.circles.encode(), profile.savedSettings())
+                    if (!state.isEmpty()) ModConfig.setFavorites(current.addTo(favorites))
                 })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     EditorButton("Copy", onClick = {
@@ -537,9 +541,9 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
 @Composable
 private fun Favorite(entry: String, onLoad: () -> Unit, onRemove: () -> Unit) {
     val theme = PolyTheme.current
-    val parts = remember(entry) { splitFavorite(entry) }
-    val pixels = remember(entry) { CrosshairPixels.fromBase64(parts.first) } ?: return
-    val circles = remember(entry) { CrosshairCircles.decode(parts.second) }
+    val parts = remember(entry) { SavedCrosshair.decode(entry) }
+    val pixels = remember(entry) { CrosshairPixels.fromBase64(parts.image) } ?: return
+    val circles = remember(entry) { CrosshairCircles.decode(parts.circles) }
     val interaction = rememberInteractionSource()
     val hovered by interaction.collectIsHoveredAsState()
     Box(
@@ -631,18 +635,9 @@ private enum class Tool(val label: String) {
 private val SHAPE_THICKNESSES = listOf(0.5f, 1f, 1.5f, 2f, 3f)
 private const val MIN_SHAPE_SIZE = 0.25f
 private const val SNAP_ANGLE = (PI / 4).toFloat()
-private const val FAVORITE_CIRCLES = "|"
 private const val SHARE_STATUS_MILLIS = 1500L
 private const val COPIED = "Copied!"
 private const val INVALID = "Invalid code"
-
-private fun favoriteOf(pixels: CrosshairPixels, circles: CrosshairCircles): String {
-    val base64 = pixels.toBase64()
-    return if (circles.isEmpty()) base64 else base64 + FAVORITE_CIRCLES + circles.encode()
-}
-
-private fun splitFavorite(entry: String): Pair<String, String> =
-    entry.substringBefore(FAVORITE_CIRCLES) to entry.substringAfter(FAVORITE_CIRCLES, "")
 
 private fun DrawScope.drawShapes(shapes: List<VectorShape>, cell: Float) {
     shapes.forEach {

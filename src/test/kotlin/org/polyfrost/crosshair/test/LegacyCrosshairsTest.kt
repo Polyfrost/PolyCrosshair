@@ -14,6 +14,8 @@ import org.polyfrost.crosshair.config.CrosshairPixels
 import org.polyfrost.crosshair.config.GridSize
 import org.polyfrost.crosshair.config.LegacyCrosshairs
 import org.polyfrost.crosshair.config.ModConfig
+import org.polyfrost.crosshair.config.SavedCrosshair
+import org.polyfrost.crosshair.config.SavedSettings
 import org.polyfrost.crosshair.ui.EditorState
 import org.polyfrost.oneconfig.api.config.v1.migrate.MigrationRunner
 import java.io.ByteArrayOutputStream
@@ -41,7 +43,7 @@ class LegacyCrosshairsTest {
         val after = files(root)
         assertEquals(setOf("profile/$FILE", "profile/$VERSIONS"), (after.keys + before.keys).filterTo(HashSet()) { after[it] != before[it] })
         assertEquals(before[root.relativize(old).joinToString("/")], after[root.relativize(old).joinToString("/")])
-        val expected = json("""{"enabled":true,"normal_image":"$image","normal_grid_size":1,"normal_scale":{"scale":3.5},"favorites":"$image,${design.fitted().toBase64()}"}""")
+        val expected = json("""{"enabled":true,"normal_image":"$image","normal_grid_size":1,"normal_scale":{"scale":3.5},"favorites":"$image,${design.fitted().toBase64()}||0:x1.0:0:0"}""")
         assertEquals(expected, json(after.getValue("profile/$FILE")))
         assertEquals(1, json(after.getValue("profile/$VERSIONS"))["polycrosshair"].asInt)
     }
@@ -80,6 +82,8 @@ class LegacyCrosshairsTest {
         val stored = json(files(root).getValue("profile/$FILE"))
         assertEquals(GridSize.TWO.ordinal, stored["normal_grid_size"].asInt)
         assertArrayEquals(large.art(), CrosshairPixels.load(stored["normal_image"].asString, 31).art())
+        assertTrue(stored["normal_center"].asBoolean)
+        assertFalse(stored.has("enemy_center"))
         assertEquals(GridSize.ONE.ordinal, stored["enemy_grid_size"].asInt)
         assertArrayEquals(small.art(), CrosshairPixels.load(stored["enemy_image"].asString, 15).art())
     }
@@ -108,6 +112,7 @@ class LegacyCrosshairsTest {
             assertTrue(profile.import(code))
             assertEquals(GridSize.fitting(if (image.art().size == 225) 15 else 16), profile.grid)
             assertArrayEquals(image.art(), profile.pixels().art())
+            assertEquals(image.art().size == 256, profile.center.get())
         }
     }
 
@@ -155,7 +160,7 @@ class LegacyCrosshairsTest {
         val broken = Files.createDirectories(game.resolve("OneConfig/profiles/Broken/polycrosshair"))
         Files.write(broken.resolve("config.json"), "{".toByteArray())
 
-        assertEquals(listOf(first, current, second).map { it.fitted().toBase64() }, LegacyCrosshairs.find(game))
+        assertEquals(listOf(first, current, second).map { it.fitted().toBase64() }, LegacyCrosshairs.find(game).map { it.image })
     }
 
     @Test
@@ -163,13 +168,29 @@ class LegacyCrosshairsTest {
         val game = Files.createDirectories(root.resolve("instances/new"))
         write(root.resolve("instances/old"), "Default Profile", listOf(filled(16, 15)), CrosshairPixels(15))
 
-        assertEquals(emptyList<String>(), LegacyCrosshairs.find(game))
+        assertTrue(LegacyCrosshairs.find(game).isEmpty())
     }
 
     @Test
     fun `saved crosshairs come first and are not repeated`() {
-        assertEquals("a,b,c", LegacyCrosshairs.merge("a,b", listOf("b", "c")))
-        assertEquals("c", LegacyCrosshairs.merge(null, listOf("c")))
+        val settings = SavedSettings(customScale = true, scale = 2f, smooth = true, center = false)
+        assertEquals("a,b||1:2.0:1:0,c", LegacyCrosshairs.merge("a,b", listOf(SavedCrosshair("b", settings = settings), SavedCrosshair("c"))))
+        assertEquals("c", LegacyCrosshairs.merge(null, listOf(SavedCrosshair("c"))))
+    }
+
+    @Test
+    fun `the old scale and canvas size set the custom scale`(@TempDir root: Path) {
+        fun imported(canvas: Int, percent: Int, guiScale: Double): SavedSettings? {
+            val folder = Files.createDirectories(root.resolve("OneConfig/profiles/Default Profile/polycrosshair"))
+            Files.write(folder.resolve("config.json"), """{"newCrosshairs":[{"img":"${filled(canvas, canvas).toBase64()}","scale":$percent}]}""".toByteArray())
+            return LegacyCrosshairs.find(root).single().settings?.resolved(guiScale)
+        }
+
+        assertEquals(SavedSettings(customScale = false, scale = 2f, smooth = false, center = false), imported(15, 100, 2.0))
+        assertEquals(SavedSettings(customScale = false, scale = 3f, smooth = false, center = true), imported(16, 100, 3.0))
+        assertEquals(SavedSettings(customScale = true, scale = 4f, smooth = true, center = false), imported(15, 200, 2.0))
+        assertEquals(SavedSettings(customScale = true, scale = 2.5f, smooth = true, center = false), imported(15, 125, 2.0))
+        assertEquals(SavedSettings(customScale = true, scale = 1f, smooth = true, center = false), imported(31, 100, 2.0))
     }
 
     private fun migrate(game: Path, profile: Path) {
