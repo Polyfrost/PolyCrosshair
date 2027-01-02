@@ -2,6 +2,7 @@ package org.polyfrost.crosshair.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.polyfrost.crosshair.config.Circle
 import org.polyfrost.crosshair.config.CrosshairCircles
@@ -11,9 +12,11 @@ import org.polyfrost.crosshair.config.MirrorMode
 import org.polyfrost.crosshair.config.VectorShape
 import kotlin.math.roundToInt
 
-internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCircles) {
+internal class EditorState(pixels: CrosshairPixels, var circles: CrosshairCircles) {
 
-    private class Snapshot(val argb: IntArray, val circles: List<VectorShape>)
+    private class Snapshot(val pixels: CrosshairPixels, val circles: CrosshairCircles)
+
+    var pixels by mutableStateOf(pixels)
 
     private val undoStack = ArrayDeque<Snapshot>()
     private val redoStack = ArrayDeque<Snapshot>()
@@ -29,12 +32,11 @@ internal class EditorState(var pixels: CrosshairPixels, var circles: CrosshairCi
         redoCount = redoStack.size
     }
 
-    private fun current() = Snapshot(pixels.argb.copyOf(), circles.list.toList())
+    private fun current() = Snapshot(pixels.copy(), circles.copy())
 
     private fun restore(snapshot: Snapshot) {
-        snapshot.argb.copyInto(pixels.argb)
-        circles.list.clear()
-        circles.list.addAll(snapshot.circles)
+        pixels = snapshot.pixels
+        circles = snapshot.circles
     }
 
     fun snapshot() {

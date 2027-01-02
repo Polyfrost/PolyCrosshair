@@ -18,11 +18,13 @@ import org.polyfrost.crosshair.Compat
 import org.polyfrost.crosshair.render.CrosshairPreview
 
 object ModConfig : KtConfig(
-    "polycrosshair.json",
+    ModConfig.FILE,
     "PolyCrosshair",
     Category.HUD,
     "/assets/polycrosshair/polycrosshair.svg",
 ) {
+
+    const val FILE = "polycrosshair.json"
 
     var enabled by switch(
         def = false,
@@ -154,5 +156,5 @@ object ModConfig : KtConfig(
 }
 
 private const val GENERAL = "General"
-private const val FAVORITE_SEPARATOR = ","
+internal const val FAVORITE_SEPARATOR = ","
 private const val ADDONS_POLL_TICKS = 10

@@ -126,7 +126,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
     val writing = remember(prop) { booleanArrayOf(false) }
     DisposableEffect(prop) {
         val gridListener = Predicate<Int> {
-            reloads++
+            if (!writing[0]) reloads++
             false
         }
         val imageListener = Predicate<String> {
@@ -142,14 +142,13 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             profile.circles.removeCallback(imageListener)
         }
     }
-    val cells = remember(reloads) { profile.grid.cells }
-
     val state = remember(prop, reloads) { EditorState(profile.pixels(), profile.circles()) }
+    val cells = state.pixels.size
     var version by remember(state) { mutableIntStateOf(0) }
     var mirror by remember(prop) { mutableStateOf(MirrorMode.NONE) }
     var tool by remember(prop) { mutableStateOf(Tool.PEN) }
     var thickness by remember(prop) { mutableFloatStateOf(1f) }
-    var draft by remember(state) { mutableStateOf<VectorShape?>(null) }
+    var draft by remember(state, cells) { mutableStateOf<VectorShape?>(null) }
     var guides by remember(prop) { mutableStateOf(true) }
     val pen = ModConfig.penColor.collectAsState().value ?: -0x1
     val favorites = remember(ModConfig.favorites.collectAsState().value) { ModConfig.favoriteList() }
@@ -187,6 +186,21 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
             state.pixels.copyFrom(CrosshairPixels.load(image, cells, stretch))
             state.circles.list.clear()
             state.circles.list.addAll(CrosshairCircles.load(circles, cells, stretch).list)
+        }
+        persist()
+    }
+
+    fun loadFavorite(entry: String) {
+        val (image, circles) = splitFavorite(entry)
+        val pixels = CrosshairPixels.fromBase64(image)?.fitted()
+        if (pixels == null || pixels.size <= cells) {
+            replace(entry)
+            return
+        }
+        mutate {
+            state.snapshot()
+            state.pixels = pixels
+            state.circles = CrosshairCircles.load(circles, pixels.size)
         }
         persist()
     }
@@ -261,7 +275,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                     .onFocusChanged { canvasFocused = it.isFocused }
                     .focusRequester(focus)
                     .focusable()
-                    .pointerInput(state, mirror, pen, tool, thickness) {
+                    .pointerInput(state, cells, mirror, pen, tool, thickness) {
                         awaitEachGesture {
                             val cell = size.width / cells.toFloat()
                             var origin: Pair<Int, Int>? = null
@@ -375,10 +389,11 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                 Canvas(Modifier.size(CANVAS_SIZE).transparencyCheckerboard(CANVAS_SIZE / cells)) {
                     version
                     val cell = this.size.width / cells
+                    val pixels = state.pixels
 
                     for (y in 0 until cells) {
                         for (x in 0 until cells) {
-                            val argb = state.pixels[x, y]
+                            val argb = pixels[x, y]
                             if (argb ushr 24 != 0) {
                                 drawRect(Color(argb), Offset(x * cell, y * cell), Size(cell, cell))
                             }
@@ -471,7 +486,7 @@ internal fun CrosshairEditor(profile: CrosshairProfile, prop: Property<*>) {
                                 key(favorite) {
                                     Favorite(
                                         favorite,
-                                        onLoad = { replace(favorite) },
+                                        onLoad = { loadFavorite(favorite) },
                                         onRemove = { ModConfig.setFavorites(favorites - favorite) },
                                     )
                                 }

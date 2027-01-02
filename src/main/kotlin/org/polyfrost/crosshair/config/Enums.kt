@@ -15,6 +15,8 @@ enum class GridSize(val cells: Int, val label: String) {
 
         fun of(ordinal: Int): GridSize = entries.getOrElse(ordinal) { TWO }
 
+        fun exactly(cells: Int): GridSize? = entries.firstOrNull { it.cells == cells }
+
         fun fitting(cells: Int): GridSize = entries.firstOrNull { it.cells >= cells } ?: THREE
     }
 }

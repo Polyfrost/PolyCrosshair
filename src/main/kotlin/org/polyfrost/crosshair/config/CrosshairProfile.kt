@@ -319,6 +319,8 @@ class CrosshairProfile(
     fun circles(): CrosshairCircles = CrosshairCircles.load(circles.get().orEmpty(), grid.cells, resizeStretch.get() == true)
 
     fun write(pixels: CrosshairPixels, circles: CrosshairCircles) {
+        val size = GridSize.fitting(pixels.size)
+        if (size != grid) gridSize.set(size.ordinal)
         image.set(pixels.toBase64())
         this.circles.set(circles.encode())
         revision++
@@ -385,6 +387,7 @@ class CrosshairProfile(
         if (checked !is ShareCodeResult.Success || "image" !in checked.applied) return false
         resetBlendMode()
         shareTree.applyShareCode(trimmed, SHARE_PREFIX)
+        fitImage()
         revision++
         ModConfig.save()
         return true
@@ -410,15 +413,23 @@ class CrosshairProfile(
                 }
             }.getOrNull()?.let(property::setAny)
         }
+        fitImage()
         revision++
         ModConfig.save()
         return true
     }
 
+    private fun fitImage() {
+        val saved = CrosshairPixels.fromBase64(image.get().orEmpty()) ?: return
+        val fitted = saved.fitted(grid)
+        if (fitted === saved) return
+        if (fitted.size == grid.cells) image.set(fitted.toBase64())
+        else write(fitted, circles().resized(fitted.size, stretch = false))
+    }
+
     private fun importLunar(code: String): Boolean {
         val pixels = CrosshairPixels.fromLunar(code) ?: return false
         val grid = GridSize.fitting(pixels.size)
-        gridSize.set(grid.ordinal)
         write(pixels.resized(grid.cells, stretch = false), CrosshairCircles(grid.cells))
         ModConfig.save()
         return true
